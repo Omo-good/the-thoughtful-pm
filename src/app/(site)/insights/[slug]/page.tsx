@@ -19,6 +19,9 @@ import { absoluteUrl, siteConfig } from "@/data/site-config";
 
 type Params = Promise<{ slug: string }>;
 
+// Sanity articles appear within five minutes of publishing, without a redeploy.
+export const revalidate = 300;
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const article = await getInsightDetail(slug);

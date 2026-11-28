@@ -11,6 +11,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ArticleCard } from "@/components/insights/ArticleCard";
 import { formatDate } from "@/lib/utils";
 
+// Sanity articles appear within five minutes of publishing, without a redeploy.
+export const revalidate = 300;
+
 export const metadata: Metadata = buildMetadata({
   title: "Insights",
   description: "Product Management lessons, startup realities and reflections on building products, by Goodness.",
