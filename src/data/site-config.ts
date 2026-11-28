@@ -19,6 +19,7 @@ export const siteConfig = {
   siteUrl: (envValue(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://the-thoughtful-pm.vercel.app").replace(/\/$/, ""),
   email: envValue(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
   linkedinUrl: envValue(process.env.NEXT_PUBLIC_LINKEDIN_URL),
+  instagramUrl: envValue(process.env.NEXT_PUBLIC_INSTAGRAM_URL),
   locale: "en",
   /** Server-only. Never imported by client components. */
   formspreeEndpoint: envValue(process.env.FORMSPREE_ENDPOINT),
