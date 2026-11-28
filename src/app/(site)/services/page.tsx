@@ -71,11 +71,6 @@ export default async function ServicesPage() {
             </li>
           ))}
         </ol>
-        {showPrices ? (
-          <p className="mt-6 text-sm text-[#4A4034]">
-            Prices are indicative starting points, in NGN and USD. They are not converted between currencies.
-          </p>
-        ) : null}
       </section>
 
       <section className="mx-6 mt-24 flex flex-col gap-8 bg-gold px-8 py-16 text-ivory md:mx-[110px] md:mt-[150px] md:flex-row md:items-center md:justify-between md:gap-15 md:px-[90px] md:py-[110px]">
