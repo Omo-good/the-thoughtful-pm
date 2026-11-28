@@ -274,7 +274,7 @@ export async function createProject(formData: FormData) {
       slug,
       name,
       tagline: "",
-      status: "draft",
+      status: "Concept",
       published: false,
       featured: false,
       sort_order: (last?.[0]?.sort_order ?? 0) + 1,
