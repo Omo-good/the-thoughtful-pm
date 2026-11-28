@@ -1,14 +1,21 @@
 import Link from "next/link";
 import { adminRest, requireToken } from "@/lib/admin";
+import { createService } from "../actions";
 
 type Row = { slug: string; name: string; short_name: string; price_ngn: string; price_usd: string; price_unit: string | null; visible: boolean };
 
 const kicker = "text-[11px] font-medium uppercase tracking-[0.3em] text-gold";
 const action = "ml-3.5 text-[13px] text-gold underline underline-offset-4";
 
-export default async function AdminServices({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+const errors: Record<string, string> = {
+  missing: "Add a service name.",
+  taken: "A service with this web address already exists. Choose a different one.",
+  failed: "The service could not be created. Try again.",
+};
+
+export default async function AdminServices({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const token = await requireToken();
-  const { saved } = await searchParams;
+  const { saved, error } = await searchParams;
   const rows =
     (await adminRest<Row[]>(token, "services?select=slug,name,short_name,price_ngn,price_usd,price_unit,visible&order=sort_order.asc")) ?? [];
 
@@ -18,6 +25,20 @@ export default async function AdminServices({ searchParams }: { searchParams: Pr
         <span className={kicker}>Offer</span>
         <h1 className="mt-2 font-display text-[44px] font-normal leading-tight">Services</h1>
       </div>
+      <form action={createService} className="flex flex-col gap-3 bg-white p-6 md:flex-row md:items-end">
+        <label className="flex flex-1 flex-col gap-2 text-[13px] font-medium">
+          Service name
+          <input name="name" required maxLength={120} className="border border-[rgba(28,24,19,0.2)] bg-[#FAF7F0] px-3.5 py-2.5 text-sm font-normal" />
+        </label>
+        <label className="flex flex-1 flex-col gap-2 text-[13px] font-medium">
+          Web address (optional)
+          <input name="slug" maxLength={80} placeholder="e.g. product-audit" className="border border-[rgba(28,24,19,0.2)] bg-[#FAF7F0] px-3.5 py-2.5 text-sm font-normal" />
+        </label>
+        <button type="submit" className="h-11 bg-gold px-6 text-sm font-medium text-ivory hover:bg-gold-deep">
+          New service
+        </button>
+      </form>
+      {error ? <p className="text-sm text-[#9A3B2F]">{errors[error] ?? "Something went wrong."}</p> : null}
       {saved ? <p className="text-sm text-teal">Saved {saved}.</p> : null}
 
       <div className="overflow-x-auto bg-white">

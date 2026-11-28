@@ -287,3 +287,45 @@ export async function createProject(formData: FormData) {
   revalidatePath("/admin/projects");
   redirect(`/admin/projects/${encodeURIComponent(slug)}?created=1`);
 }
+
+// Creates a hidden service. It stays off the Services page until it is made visible and filled in.
+export async function createService(formData: FormData) {
+  const token = await requireToken();
+  const name = String(formData.get("name") ?? "").trim().slice(0, 120);
+  const slug = String(formData.get("slug") ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+  if (!name || !slug) redirect("/admin/services?error=missing");
+
+  const existing = await adminRest<{ slug: string }[]>(token, `services?select=slug&slug=eq.${encodeURIComponent(slug)}`);
+  if (existing && existing.length > 0) redirect("/admin/services?error=taken");
+
+  const last = await adminRest<{ sort_order: number }[]>(token, "services?select=sort_order&order=sort_order.desc&limit=1");
+  const created = await adminRest<unknown[]>(token, "services", {
+    method: "POST",
+    body: {
+      slug,
+      name,
+      short_name: name,
+      target_customer: "",
+      problem: "",
+      deliverables: [],
+      price_ngn: "",
+      price_usd: "",
+      cta_label: "Request this service",
+      enquiry_value: name,
+      sort_order: (last?.[0]?.sort_order ?? 0) + 1,
+      visible: false,
+      updated_at: new Date().toISOString(),
+    },
+    prefer: "return=representation",
+  });
+  if (!created) redirect("/admin/services?error=failed");
+
+  revalidatePublic();
+  revalidatePath("/admin/services");
+  redirect(`/admin/services/${encodeURIComponent(slug)}?created=1`);
+}
