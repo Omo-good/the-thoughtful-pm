@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { adminRest, requireToken } from "@/lib/admin";
-import { setPublished } from "../actions";
+import { createProject, setPublished } from "../actions";
 
 type Row = {
   slug: string;
@@ -17,9 +17,15 @@ type Row = {
 const kicker = "text-[11px] font-medium uppercase tracking-[0.3em] text-gold";
 const action = "ml-3.5 text-[13px] text-gold underline underline-offset-4";
 
-export default async function AdminProjects({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+const errors: Record<string, string> = {
+  missing: "Add a project name.",
+  taken: "A project with this URL already exists. Choose a different URL.",
+  failed: "The project could not be created. Try again.",
+};
+
+export default async function AdminProjects({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const token = await requireToken();
-  const { saved } = await searchParams;
+  const { saved, error } = await searchParams;
   const rows =
     (await adminRest<Row[]>(
       token,
@@ -34,6 +40,20 @@ export default async function AdminProjects({ searchParams }: { searchParams: Pr
           <h1 className="mt-2 font-display text-[44px] font-normal leading-tight">Projects</h1>
         </div>
       </div>
+      <form action={createProject} className="flex flex-col gap-3 bg-white p-6 md:flex-row md:items-end">
+        <label className="flex flex-1 flex-col gap-2 text-[13px] font-medium">
+          Project name
+          <input name="name" required maxLength={120} className="border border-[rgba(28,24,19,0.2)] bg-[#FAF7F0] px-3.5 py-2.5 text-sm font-normal" />
+        </label>
+        <label className="flex flex-1 flex-col gap-2 text-[13px] font-medium">
+          Web address (optional)
+          <input name="slug" maxLength={80} placeholder="e.g. my-project" className="border border-[rgba(28,24,19,0.2)] bg-[#FAF7F0] px-3.5 py-2.5 text-sm font-normal" />
+        </label>
+        <button type="submit" className="h-11 bg-gold px-6 text-sm font-medium text-ivory hover:bg-gold-deep">
+          New project
+        </button>
+      </form>
+      {error ? <p className="text-sm text-[#9A3B2F]">{errors[error] ?? "Something went wrong."}</p> : null}
       {saved ? <p className="text-sm text-teal">Saved {saved}.</p> : null}
 
       <div className="overflow-x-auto bg-white">

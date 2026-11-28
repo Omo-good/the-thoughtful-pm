@@ -34,6 +34,7 @@ type ProjectRow = {
   hero_alt: string | null;
   role_image_url: string | null;
   screenshots: { url: string; alt?: string }[] | null;
+  featured: boolean | null;
 };
 
 export async function rest<T>(path: string): Promise<T | null> {
@@ -77,11 +78,12 @@ function toProject(row: ProjectRow): Project {
     outcome: row.outcome,
     productUrl: row.product_url,
     storeUrl: row.store_url,
+    featured: row.featured === true,
   };
 }
 
 const PROJECT_COLUMNS =
-  "slug,name,tagline,category,platform,role,status_note,highlights,cover_url,seo_description,problem,users,my_role,decisions,challenges,outcome,product_url,store_url,hero_url,hero_alt,screenshots,role_image_url";
+  "slug,name,tagline,category,platform,role,status_note,highlights,cover_url,seo_description,problem,users,my_role,decisions,challenges,outcome,product_url,store_url,hero_url,hero_alt,screenshots,role_image_url,featured";
 
 /** Published case studies in display order. Falls back to the local set when none are published. */
 export async function getProjects(): Promise<Project[]> {

@@ -34,6 +34,7 @@ export interface Project {
   outcome?: string | null;
   productUrl?: string | null;
   storeUrl?: string | null;
+  featured?: boolean;
 }
 
 export const projects: Project[] = [

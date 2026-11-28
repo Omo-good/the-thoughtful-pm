@@ -251,3 +251,39 @@ export async function saveService(formData: FormData) {
   revalidatePublic();
   redirect(`/admin/services?saved=${encodeURIComponent(slug)}`);
 }
+
+// Creates a draft project that is not shown to visitors until it is published.
+export async function createProject(formData: FormData) {
+  const token = await requireToken();
+  const name = String(formData.get("name") ?? "").trim().slice(0, 120);
+  const slug = String(formData.get("slug") ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+  if (!name || !slug) redirect("/admin/projects?error=missing");
+
+  const existing = await adminRest<{ slug: string }[]>(token, `projects?select=slug&slug=eq.${encodeURIComponent(slug)}`);
+  if (existing && existing.length > 0) redirect("/admin/projects?error=taken");
+
+  const last = await adminRest<{ sort_order: number }[]>(token, "projects?select=sort_order&order=sort_order.desc&limit=1");
+  const created = await adminRest<unknown[]>(token, "projects", {
+    method: "POST",
+    body: {
+      slug,
+      name,
+      tagline: "",
+      status: "draft",
+      published: false,
+      featured: false,
+      sort_order: (last?.[0]?.sort_order ?? 0) + 1,
+      updated_at: new Date().toISOString(),
+    },
+    prefer: "return=representation",
+  });
+  if (!created) redirect("/admin/projects?error=failed");
+
+  revalidatePath("/admin/projects");
+  redirect(`/admin/projects/${encodeURIComponent(slug)}?created=1`);
+}
