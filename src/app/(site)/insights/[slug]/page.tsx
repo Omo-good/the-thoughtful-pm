@@ -68,15 +68,24 @@ export default async function InsightArticlePage({ params }: { params: Params })
           <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">{categoryLabel(article.category)}</span>
         </div>
 
-        <h1 id="article-title" className="max-w-[1200px] font-display text-[clamp(3rem,7vw,7rem)] font-normal leading-[1.0] tracking-[-0.02em]">
-          {article.title}
-        </h1>
-
         {article.featuredImage ? (
-          <figure className="relative mt-12 h-[420px] w-full overflow-hidden bg-sand md:h-[600px]">
-            <Image src={article.featuredImage} alt={article.title} fill sizes="(min-width: 768px) 1220px, 100vw" className="object-cover" priority />
-          </figure>
-        ) : null}
+          <header className="relative mt-10 h-[520px] w-full overflow-hidden bg-sand md:h-[760px]">
+            <Image src={article.featuredImage} alt="" fill sizes="(min-width: 768px) 1220px, 100vw" className="object-cover" priority />
+            <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-[rgba(28,24,19,0.84)] to-transparent" />
+            <div className="absolute inset-x-6 bottom-8 text-ivory md:inset-x-16 md:bottom-16">
+              <span className="inline-block bg-ivory px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal">
+                {categoryLabel(article.category)}
+              </span>
+              <h1 id="article-title" className="mt-6 max-w-[1150px] font-display text-[clamp(2.5rem,6vw,5.75rem)] font-normal leading-[1.02] tracking-[-0.02em] text-ivory">
+                {article.title}
+              </h1>
+            </div>
+          </header>
+        ) : (
+          <h1 id="article-title" className="max-w-[1200px] font-display text-[clamp(3rem,7vw,7rem)] font-normal leading-[1.0] tracking-[-0.02em]">
+            {article.title}
+          </h1>
+        )}
 
         <div className="grid border-b border-[rgba(28,24,19,0.14)] md:grid-cols-[1fr_2fr]">
           <div className="flex flex-col gap-6 border-[rgba(28,24,19,0.14)] py-11 text-sm text-[#4A4034] md:border-r md:pr-10">
