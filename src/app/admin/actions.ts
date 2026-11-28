@@ -256,7 +256,8 @@ export async function saveService(formData: FormData) {
 export async function createProject(formData: FormData) {
   const token = await requireToken();
   const name = String(formData.get("name") ?? "").trim().slice(0, 120);
-  const slug = String(formData.get("slug") ?? "")
+  // The web address is optional: when it is left blank, it is made from the name.
+  const slug = String(formData.get("slug") || name)
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -292,7 +293,8 @@ export async function createProject(formData: FormData) {
 export async function createService(formData: FormData) {
   const token = await requireToken();
   const name = String(formData.get("name") ?? "").trim().slice(0, 120);
-  const slug = String(formData.get("slug") ?? "")
+  // The web address is optional: when it is left blank, it is made from the name.
+  const slug = String(formData.get("slug") || name)
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
