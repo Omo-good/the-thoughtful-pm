@@ -109,26 +109,35 @@
 
   /* Long-form article typography for Markdown output */
   .article-body {
-    font-size: 1.1rem;
-    line-height: 1.8;
+    font-size: 19px;
+    line-height: 1.85;
+    color: #2b2116;
   }
   .article-body > * + * {
     margin-top: 1.25em;
   }
   .article-body h2 {
     margin-top: 2.25em;
-    font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 1.4rem + 1.2vw, 2.6rem);
+    line-height: 1.12;
+    color: #1c1813;
   }
   .article-body h3 {
     margin-top: 1.75em;
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 400;
+    font-size: 1.6rem;
+    color: #1c1813;
   }
   .article-body blockquote {
-    border-left: 2px solid var(--color-gold);
+    border-left: 2px solid #9a6b2f;
     padding-left: 1.25rem;
-    font-family: var(--font-display);
+    font-family: var(--font-display), Georgia, serif;
     font-size: 1.35em;
     font-style: italic;
-    color: var(--color-teal);
+    color: #1c1813;
   }
   .article-body ul,
   .article-body ol {
@@ -137,12 +146,14 @@
   .article-body ul { list-style: disc; }
   .article-body ol { list-style: decimal; }
   .article-body img {
-    border-radius: 0.5rem;
+    border-radius: 0;
     width: 100%;
     height: auto;
   }
   .article-body a {
+    color: #9a6b2f;
     text-decoration: underline;
+    text-underline-offset: 6px;
   }
 }
 

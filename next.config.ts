@@ -4,6 +4,10 @@ import type { NextConfig } from "next";
 // (article detail, search results) return real HTTP status codes, including 404s.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Cover images from Sanity are served from its CDN; next/image needs this host allowed.
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],
+  },
   // Photos from phones are larger than the 1 MB default for server actions.
   experimental: {
     serverActions: { bodySizeLimit: "6mb" },

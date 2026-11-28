@@ -88,12 +88,12 @@ export default async function InsightArticlePage({ params }: { params: Params })
         </header>
 
         {article.featuredImage ? (
-          <figure className="relative mt-12 aspect-[16/9] w-full overflow-hidden bg-sand">
-            <Image src={article.featuredImage} alt={article.title} fill sizes="100vw" className="object-cover" priority />
+          <figure className="relative mt-14 h-[420px] w-full overflow-hidden bg-sand md:h-[640px]">
+            <Image src={article.featuredImage} alt={article.title} fill sizes="(min-width: 768px) 1220px, 100vw" className="object-cover" priority />
           </figure>
         ) : null}
 
-        <div className="article-body mx-auto mt-14 max-w-[720px] text-[18px] leading-[1.8] text-charcoal/90" dangerouslySetInnerHTML={{ __html: article.html }} />
+        <div className="article-body mx-auto mt-20 max-w-[720px] text-[18px] leading-[1.8] text-charcoal/90" dangerouslySetInnerHTML={{ __html: article.html }} />
 
         <div className="mx-auto mt-14 flex max-w-[720px] flex-wrap items-center justify-between gap-4 border-t border-[rgba(28,24,19,0.18)] pt-8">
           <Link href="/insights" className="text-sm text-gold underline underline-offset-8">
