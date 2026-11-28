@@ -10,7 +10,7 @@ import { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { ReadingTime } from "@/components/ui/ReadingTime";
 import { ShareButton } from "@/components/insights/ShareButton";
-import { RelatedArticles } from "@/components/insights/RelatedArticles";
+import { ArticleCard } from "@/components/insights/ArticleCard";
 import { absoluteUrl, siteConfig } from "@/data/site-config";
 
 
@@ -60,52 +60,79 @@ export default async function InsightArticlePage({ params }: { params: Params })
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={articleJsonLd} />
 
-      <article aria-labelledby="article-title" className="px-6 pb-16 pt-12 md:px-[110px] md:pt-[80px]">
-        <Link href="/insights" className="text-sm text-gold underline underline-offset-8">
-          ← All insights
-        </Link>
-        <header className="mt-10 flex max-w-[860px] flex-col gap-6">
-          <p className="text-[11px] font-medium uppercase tracking-[0.34em] text-gold">{categoryLabel(article.category)}</p>
-          <h1 id="article-title" className="font-display text-[clamp(2.5rem,6vw,5rem)] font-normal leading-[1.05]">
-            {article.title}
-          </h1>
-          {article.excerpt ? <p className="text-xl leading-[1.7] text-[#4A4034]">{article.excerpt}</p> : null}
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#5C5244]">
-            <span>{article.author}</span>
-            <span aria-hidden="true">·</span>
-            <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
-            {article.updatedAt ? (
-              <>
-                <span aria-hidden="true">·</span>
-                <span>
-                  Updated <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
-                </span>
-              </>
-            ) : null}
-            <span aria-hidden="true">·</span>
-            <ReadingTime minutes={article.readingTime} />
-          </p>
-        </header>
+      <article aria-labelledby="article-title" className="px-6 pb-20 pt-12 md:px-[110px] md:pt-[50px]">
+        <div className="flex items-center justify-between gap-6 pb-7 text-sm text-[#4A4034]">
+          <Link href="/insights" className="text-gold underline underline-offset-8">
+            ← All insights
+          </Link>
+          <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">{categoryLabel(article.category)}</span>
+        </div>
+
+        <h1 id="article-title" className="max-w-[1200px] font-display text-[clamp(3rem,7vw,7rem)] font-normal leading-[1.0] tracking-[-0.02em]">
+          {article.title}
+        </h1>
 
         {article.featuredImage ? (
-          <figure className="relative mt-14 h-[420px] w-full overflow-hidden bg-sand md:h-[640px]">
+          <figure className="relative mt-12 h-[420px] w-full overflow-hidden bg-sand md:h-[600px]">
             <Image src={article.featuredImage} alt={article.title} fill sizes="(min-width: 768px) 1220px, 100vw" className="object-cover" priority />
           </figure>
         ) : null}
 
-        <div className="article-body mx-auto mt-20 max-w-[720px] text-[18px] leading-[1.8] text-charcoal/90" dangerouslySetInnerHTML={{ __html: article.html }} />
+        <div className="grid border-b border-[rgba(28,24,19,0.14)] md:grid-cols-[1fr_2fr]">
+          <div className="flex flex-col gap-6 border-[rgba(28,24,19,0.14)] py-11 text-sm text-[#4A4034] md:border-r md:pr-10">
+            <div>
+              <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Written by</span>
+              <div className="mt-2">{article.author}</div>
+            </div>
+            <div>
+              <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Published</span>
+              <div className="mt-2">
+                <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
+              </div>
+            </div>
+            <div>
+              <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Reading time</span>
+              <div className="mt-2">
+                <ReadingTime minutes={article.readingTime} />
+              </div>
+            </div>
+            {article.updatedAt ? (
+              <div className="text-xs">
+                Updated <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
+              </div>
+            ) : null}
+          </div>
+          {article.excerpt ? (
+            <p className="py-11 font-display text-[clamp(1.5rem,2.4vw,2.1rem)] italic leading-[1.42] text-[#4A4034] md:pl-16">{article.excerpt}</p>
+          ) : null}
+        </div>
 
-        <div className="mx-auto mt-14 flex max-w-[720px] flex-wrap items-center justify-between gap-4 border-t border-[rgba(28,24,19,0.18)] pt-8">
-          <Link href="/insights" className="text-sm text-gold underline underline-offset-8">
-            ← All insights
-          </Link>
-          <ShareButton title={article.title} path={`/insights/${article.slug}`} />
+        <div className="grid gap-16 pt-20 md:grid-cols-[7fr_5fr] md:gap-[110px]">
+          <div className="article-body max-w-[700px]" dangerouslySetInnerHTML={{ __html: article.html }} />
+          <aside className="flex flex-col gap-6 border-t border-[rgba(28,24,19,0.14)] pt-7 md:border-t-0 md:pt-0">
+            <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Share</span>
+            <ShareButton title={article.title} path={`/insights/${article.slug}`} />
+          </aside>
         </div>
       </article>
 
-      <div className="px-6 pb-24 md:px-[110px]">
-        <RelatedArticles articles={related} />
-      </div>
+      {related.length > 0 ? (
+        <section aria-labelledby="related-heading" className="px-6 pb-24 md:px-[110px]">
+          <div className="flex flex-col gap-6 border-t border-[rgba(28,24,19,0.14)] pt-16 md:flex-row md:items-end md:justify-between">
+            <h2 id="related-heading" className="font-display text-[clamp(2.5rem,4vw,3.5rem)] font-normal leading-[1.05]">
+              Keep reading
+            </h2>
+            <Link href="/insights" className="text-gold underline underline-offset-8">
+              All insights →
+            </Link>
+          </div>
+          <div className="mt-11 grid gap-7 md:grid-cols-3">
+            {related.map((item) => (
+              <ArticleCard key={item.slug} article={item} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </main>
   );
 }
