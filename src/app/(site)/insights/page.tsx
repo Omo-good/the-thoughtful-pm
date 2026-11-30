@@ -88,7 +88,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                       Featured · {categoryLabel(featured.category)}
                     </p>
                     <h2 id="featured-article" className="mt-6 max-w-[900px] font-display text-[clamp(2.25rem,5vw,4.75rem)] font-normal leading-[1.04] text-ivory">
-                      <Link href={`/insights/${featured.slug}`} className="hover:underline">
+                      <Link href={`/insights/${featured.slug}`} className="text-ivory hover:underline">
                         {featured.title}
                       </Link>
                     </h2>
