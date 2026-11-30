@@ -5,7 +5,7 @@ export const ARTICLES_QUERY = defineQuery(`
   *[_type == "article" && published == true && !(_id in path("drafts.**"))] | order(publishedAt desc) {
     "slug": slug.current,
     title,
-    "category": category->{ "slug": slug.current, title },
+    "categories": categories[]->{ "slug": slug.current, "label": title },
     publishedAt,
     summary,
     "coverUrl": cover.asset->url
@@ -16,7 +16,7 @@ export const ARTICLE_BY_SLUG_QUERY = defineQuery(`
   *[_type == "article" && slug.current == $slug && published == true && !(_id in path("drafts.**"))][0] {
     "slug": slug.current,
     title,
-    "category": category->{ "slug": slug.current, title },
+    "categories": categories[]->{ "slug": slug.current, "label": title },
     publishedAt,
     summary,
     "coverUrl": cover.asset->url,

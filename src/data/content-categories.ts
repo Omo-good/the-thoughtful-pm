@@ -14,7 +14,8 @@ export function categoryLabel(slug: string): string {
   return insightCategories.find((c) => c.slug === slug)?.label ?? slug;
 }
 
-/** Display name for an insight: the Studio name when Sanity supplied one, otherwise the built-in label. */
-export function insightCategoryName(insight: { category: string; categoryLabel?: string }): string {
-  return insight.categoryLabel ?? categoryLabel(insight.category);
+/** Display names for an insight: all Studio names when Sanity supplied them, otherwise the built-in label. */
+export function insightCategoryName(insight: { category: string; categories?: { label: string }[] }): string {
+  if (insight.categories?.length) return insight.categories.map((c) => c.label).join(" · ");
+  return categoryLabel(insight.category);
 }

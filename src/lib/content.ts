@@ -14,8 +14,8 @@ export interface InsightMeta {
   title: string;
   excerpt: string;
   category: string;
-  /** Display name from Sanity. Local Markdown articles use the static label instead. */
-  categoryLabel?: string;
+  /** All categories from Sanity, in Studio order. Local Markdown articles leave this unset. */
+  categories?: { slug: string; label: string }[];
   author: string;
   publishedAt: string;
   updatedAt: string | null;
@@ -121,12 +121,17 @@ export interface InsightQuery {
   category?: string;
 }
 
+/** Every category slug an insight belongs to. */
+export function categorySlugs(item: InsightMeta): string[] {
+  return item.categories?.map((c) => c.slug) ?? [item.category];
+}
+
 /** Case-insensitive search over title, excerpt, category and author, plus optional category filter. */
 export function searchInsights(items: InsightMeta[], query: InsightQuery): InsightMeta[] {
   const q = (query.q ?? "").trim().toLowerCase();
   return items.filter((item) => {
-    if (query.category && item.category !== query.category) return false;
+    if (query.category && !categorySlugs(item).includes(query.category)) return false;
     if (!q) return true;
-    return [item.title, item.excerpt, item.category, item.author].some((field) => field.toLowerCase().includes(q));
+    return [item.title, item.excerpt, ...categorySlugs(item), item.author].some((field) => field.toLowerCase().includes(q));
   });
 }

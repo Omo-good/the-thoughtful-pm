@@ -22,7 +22,7 @@ type SanityCategory = { slug: string; label: string };
 type SanityArticle = {
   slug: string;
   title: string;
-  category: SanityCategory | null;
+  categories: SanityCategory[] | null;
   publishedAt: string;
   summary: string;
   coverUrl: string | null;
@@ -40,8 +40,8 @@ function toMeta(a: SanityArticle): InsightMeta {
     slug: a.slug,
     title: a.title,
     excerpt: a.summary,
-    category: a.category?.slug ?? insightCategories[0].slug,
-    categoryLabel: a.category?.label ?? undefined,
+    category: a.categories?.[0]?.slug ?? insightCategories[0].slug,
+    categories: a.categories?.length ? a.categories : undefined,
     author: AUTHOR,
     publishedAt: a.publishedAt,
     updatedAt: null,
