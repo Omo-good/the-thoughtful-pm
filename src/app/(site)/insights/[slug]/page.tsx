@@ -119,6 +119,18 @@ export default async function InsightArticlePage({ params }: { params: Params })
         <div className="grid gap-16 pt-20 md:grid-cols-[7fr_5fr] md:gap-[110px]">
           <div className="article-body max-w-[700px]" dangerouslySetInnerHTML={{ __html: article.html }} />
           <aside className="flex flex-col gap-6 border-t border-[rgba(28,24,19,0.14)] pt-7 md:border-t-0 md:pt-0">
+            {article.tags?.length ? (
+              <>
+                <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Tags</span>
+                <ul className="flex flex-wrap gap-2">
+                  {article.tags.map((tag) => (
+                    <li key={tag} className="rounded-full border border-[rgba(28,24,19,0.22)] px-3 py-1 text-sm text-muted">
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
             <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Share</span>
             <ShareButton title={article.title} path={`/insights/${article.slug}`} />
           </aside>

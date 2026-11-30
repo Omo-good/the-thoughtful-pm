@@ -16,6 +16,8 @@ export interface InsightMeta {
   category: string;
   /** All categories from Sanity, in Studio order. Local Markdown articles leave this unset. */
   categories?: { slug: string; label: string }[];
+  /** Free-text tags from Studio. Searchable, not used for filter buttons. */
+  tags?: string[];
   author: string;
   publishedAt: string;
   updatedAt: string | null;
@@ -132,6 +134,6 @@ export function searchInsights(items: InsightMeta[], query: InsightQuery): Insig
   return items.filter((item) => {
     if (query.category && !categorySlugs(item).includes(query.category)) return false;
     if (!q) return true;
-    return [item.title, item.excerpt, ...categorySlugs(item), item.author].some((field) => field.toLowerCase().includes(q));
+    return [item.title, item.excerpt, ...categorySlugs(item), ...(item.tags ?? []), item.author].some((field) => field.toLowerCase().includes(q));
   });
 }

@@ -23,6 +23,7 @@ type SanityArticle = {
   slug: string;
   title: string;
   categories: SanityCategory[] | null;
+  tags: string[] | null;
   publishedAt: string;
   summary: string;
   coverUrl: string | null;
@@ -42,6 +43,7 @@ function toMeta(a: SanityArticle): InsightMeta {
     excerpt: a.summary,
     category: a.categories?.[0]?.slug ?? insightCategories[0].slug,
     categories: a.categories?.length ? a.categories : undefined,
+    tags: a.tags?.length ? a.tags : undefined,
     author: AUTHOR,
     publishedAt: a.publishedAt,
     updatedAt: null,

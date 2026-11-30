@@ -6,6 +6,7 @@ export const ARTICLES_QUERY = defineQuery(`
     "slug": slug.current,
     title,
     "categories": categories[]->{ "slug": slug.current, "label": title },
+    tags,
     publishedAt,
     summary,
     "coverUrl": cover.asset->url
@@ -17,6 +18,7 @@ export const ARTICLE_BY_SLUG_QUERY = defineQuery(`
     "slug": slug.current,
     title,
     "categories": categories[]->{ "slug": slug.current, "label": title },
+    tags,
     publishedAt,
     summary,
     "coverUrl": cover.asset->url,
