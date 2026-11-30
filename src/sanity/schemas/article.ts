@@ -10,18 +10,9 @@ export const article = defineType({
     defineField({
       name: "category",
       title: "Category",
-      type: "string",
-      options: {
-        list: [
-          "Product Management",
-          "Product strategy",
-          "Product discovery",
-          "Working with developers",
-          "Building digital products",
-          "Product leadership",
-          "Startup challenges",
-        ],
-      },
+      type: "reference",
+      to: [{ type: "insightCategory" }],
+      description: "Choose from the Insight categories. Create new ones under Insight categories in the Studio.",
     }),
     defineField({ name: "publishedAt", title: "Publish date", type: "datetime", validation: (r) => r.required() }),
     defineField({ name: "summary", title: "Summary", type: "text", rows: 2, validation: (r) => r.required().max(160) }),
@@ -36,5 +27,5 @@ export const article = defineType({
     }),
     defineField({ name: "published", title: "Published", type: "boolean", initialValue: false }),
   ],
-  preview: { select: { title: "title", subtitle: "category", media: "cover" } },
+  preview: { select: { title: "title", media: "cover" } },
 });

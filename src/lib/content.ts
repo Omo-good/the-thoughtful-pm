@@ -14,6 +14,8 @@ export interface InsightMeta {
   title: string;
   excerpt: string;
   category: string;
+  /** Display name from Sanity. Local Markdown articles use the static label instead. */
+  categoryLabel?: string;
   author: string;
   publishedAt: string;
   updatedAt: string | null;

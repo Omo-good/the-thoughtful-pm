@@ -13,3 +13,8 @@ export type InsightCategorySlug = (typeof insightCategories)[number]["slug"];
 export function categoryLabel(slug: string): string {
   return insightCategories.find((c) => c.slug === slug)?.label ?? slug;
 }
+
+/** Display name for an insight: the Studio name when Sanity supplied one, otherwise the built-in label. */
+export function insightCategoryName(insight: { category: string; categoryLabel?: string }): string {
+  return insight.categoryLabel ?? categoryLabel(insight.category);
+}

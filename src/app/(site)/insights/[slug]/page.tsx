@@ -4,7 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/metadata";
 import { getInsightDetail, getRelatedInsightList } from "@/lib/insights-source";
-import { categoryLabel } from "@/data/content-categories";
+import { insightCategoryName } from "@/data/content-categories";
 import { formatDate } from "@/lib/utils";
 import { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -65,7 +65,7 @@ export default async function InsightArticlePage({ params }: { params: Params })
           <Link href="/insights" className="text-gold underline underline-offset-8">
             ← All insights
           </Link>
-          <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">{categoryLabel(article.category)}</span>
+          <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">{insightCategoryName(article)}</span>
         </div>
 
         {article.featuredImage ? (
@@ -74,7 +74,7 @@ export default async function InsightArticlePage({ params }: { params: Params })
             <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-[rgba(28,24,19,0.84)] to-transparent" />
             <div className="absolute inset-x-6 bottom-8 text-ivory md:inset-x-16 md:bottom-16">
               <span className="inline-block bg-ivory px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal">
-                {categoryLabel(article.category)}
+                {insightCategoryName(article)}
               </span>
               <h1 id="article-title" className="mt-6 max-w-[1150px] font-display text-[clamp(2.5rem,6vw,5.75rem)] font-normal leading-[1.02] tracking-[-0.02em] text-ivory">
                 {article.title}

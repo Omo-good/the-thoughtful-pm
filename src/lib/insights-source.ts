@@ -1,5 +1,5 @@
 import { sanityClient, sanityConfigured } from "@/sanity/client";
-import { ARTICLES_QUERY, ARTICLE_BY_SLUG_QUERY } from "@/sanity/queries";
+import { ARTICLES_QUERY, ARTICLE_BY_SLUG_QUERY, INSIGHT_CATEGORIES_QUERY } from "@/sanity/queries";
 import { insightCategories } from "@/data/content-categories";
 import {
   getInsight,
@@ -17,10 +17,12 @@ import {
 const AUTHOR = "Goodness Omojengbesi";
 const WORDS_PER_MINUTE = 220;
 
+type SanityCategory = { slug: string; label: string };
+
 type SanityArticle = {
   slug: string;
   title: string;
-  category: string | null;
+  category: SanityCategory | null;
   publishedAt: string;
   summary: string;
   coverUrl: string | null;
@@ -33,17 +35,13 @@ type PortableBlock = {
   children?: { _type: string; text?: string; marks?: string[] }[];
 };
 
-function categorySlug(label: string | null): string {
-  const match = insightCategories.find((c) => c.label === label);
-  return match?.slug ?? insightCategories[0].slug;
-}
-
 function toMeta(a: SanityArticle): InsightMeta {
   return {
     slug: a.slug,
     title: a.title,
     excerpt: a.summary,
-    category: categorySlug(a.category),
+    category: a.category?.slug ?? insightCategories[0].slug,
+    categoryLabel: a.category?.label ?? undefined,
     author: AUTHOR,
     publishedAt: a.publishedAt,
     updatedAt: null,
@@ -115,6 +113,19 @@ async function sanityList(): Promise<InsightMeta[]> {
   } catch {
     return [];
   }
+}
+
+/** Filter categories: the Studio list when it has entries, otherwise the built-in list. */
+export async function getInsightCategories(): Promise<readonly { slug: string; label: string }[]> {
+  if (sanityConfigured) {
+    try {
+      const fromSanity = await sanityClient.fetch<SanityCategory[]>(INSIGHT_CATEGORIES_QUERY);
+      if (fromSanity.length > 0) return fromSanity;
+    } catch {
+      // Fall through to the built-in list.
+    }
+  }
+  return insightCategories;
 }
 
 /** Published insights, newest first. */

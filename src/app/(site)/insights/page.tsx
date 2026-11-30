@@ -4,8 +4,8 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { buildMetadata } from "@/lib/metadata";
 import { searchInsights } from "@/lib/content";
-import { getFeaturedInsightMeta, getInsightList } from "@/lib/insights-source";
-import { insightCategories, categoryLabel } from "@/data/content-categories";
+import { getFeaturedInsightMeta, getInsightCategories, getInsightList } from "@/lib/insights-source";
+import { insightCategoryName } from "@/data/content-categories";
 import { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -45,7 +45,9 @@ function buildHref(params: { q?: string; category?: string; page?: number }) {
 async function InsightsResults({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const q = (params.q ?? "").trim().slice(0, 120);
-  const requestedCategory = insightCategories.some((c) => c.slug === params.category) ? params.category : undefined;
+  const categories = await getInsightCategories();
+  const requestedCategory = categories.some((c) => c.slug === params.category) ? params.category : undefined;
+  const requestedLabel = categories.find((c) => c.slug === requestedCategory)?.label;
   const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
 
   const all = await getInsightList();
@@ -85,7 +87,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                   <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[rgba(28,24,19,0.84)] to-transparent" />
                   <div className="absolute inset-x-6 bottom-8 text-ivory md:inset-x-16 md:bottom-14">
                     <p className="inline-block bg-ivory px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal">
-                      Featured · {categoryLabel(featured.category)}
+                      Featured · {insightCategoryName(featured)}
                     </p>
                     <h2 id="featured-article" className="mt-6 max-w-[900px] font-display text-[clamp(2.25rem,5vw,4.75rem)] font-normal leading-[1.04] text-ivory">
                       <Link href={`/insights/${featured.slug}`} className="text-ivory hover:underline">
@@ -106,7 +108,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
               ) : (
                 <article aria-labelledby="featured-article" className="mt-14 grid gap-6 border-t border-[rgba(28,24,19,0.18)] pt-10 md:grid-cols-5">
                   <div className="flex flex-col gap-4 md:col-span-3">
-                    <p className="eyebrow">Featured · {categoryLabel(featured.category)}</p>
+                    <p className="eyebrow">Featured · {insightCategoryName(featured)}</p>
                     <h2 id="featured-article" className="text-4xl">
                       <Link href={`/insights/${featured.slug}`} className="hover:text-teal">
                         {featured.title}
@@ -133,7 +135,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                 >
                   All
                 </Link>
-                {insightCategories.map((category) => {
+                {categories.map((category) => {
                   const active = requestedCategory === category.slug;
                   return (
                     <Link
@@ -166,7 +168,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
 
             <p className="mt-6 text-sm text-muted" aria-live="polite">
               {results.length} {results.length === 1 ? "article" : "articles"} found
-              {requestedCategory ? ` in ${categoryLabel(requestedCategory)}` : ""}
+              {requestedLabel ? ` in ${requestedLabel}` : ""}
               {q ? ` matching “${q}”` : ""}.
             </p>
 
@@ -193,7 +195,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                         ) : null}
                       </Link>
                       <div className="flex items-center justify-between gap-4 text-[11px] font-medium uppercase tracking-[0.3em] text-gold">
-                        <span>{categoryLabel(article.category)}</span>
+                        <span>{insightCategoryName(article)}</span>
                         <span className="text-muted normal-case tracking-normal font-light">
                           <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time> · {article.readingTime} min read
                         </span>
