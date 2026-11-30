@@ -9,7 +9,8 @@ export const ARTICLES_QUERY = defineQuery(`
     tags,
     publishedAt,
     summary,
-    "coverUrl": cover.asset->url
+    "coverUrl": cover.asset->url,
+    "coverFocus": cover.hotspot{ x, y }
   }
 `);
 
@@ -22,6 +23,7 @@ export const ARTICLE_BY_SLUG_QUERY = defineQuery(`
     publishedAt,
     summary,
     "coverUrl": cover.asset->url,
+    "coverFocus": cover.hotspot{ x, y },
     body,
     "related": related[]->{ "slug": slug.current, title, "coverUrl": cover.asset->url, summary }
   }

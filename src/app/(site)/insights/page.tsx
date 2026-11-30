@@ -83,7 +83,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
             {!isFiltered && featured ? (
               featured.featuredImage ? (
                 <article aria-labelledby="featured-article" className="relative mt-14 h-[520px] w-full overflow-hidden bg-sand md:h-[700px]">
-                  <Image src={featured.featuredImage} alt="" fill sizes="(min-width: 768px) 1220px, 100vw" className="object-cover" priority />
+                  <Image src={featured.featuredImage} alt="" fill sizes="(min-width: 768px) 1220px, 100vw" className="object-cover" style={{ objectPosition: featured.featuredImageFocus }} priority />
                   <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[rgba(28,24,19,0.84)] to-transparent" />
                   <div className="absolute inset-x-6 bottom-8 text-ivory md:inset-x-16 md:bottom-14">
                     <p className="inline-block bg-ivory px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal">
@@ -191,7 +191,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                     <article className="flex w-full flex-col gap-5">
                       <Link href={`/insights/${article.slug}`} tabIndex={-1} aria-hidden="true" className="relative block h-60 overflow-hidden bg-sand">
                         {article.featuredImage ? (
-                          <Image src={article.featuredImage} alt="" fill sizes="(min-width: 768px) 400px, 100vw" className="object-cover" />
+                          <Image src={article.featuredImage} alt="" fill sizes="(min-width: 768px) 400px, 100vw" className="object-cover" style={{ objectPosition: article.featuredImageFocus }} />
                         ) : null}
                       </Link>
                       <div className="flex items-center justify-between gap-4 text-[11px] font-medium uppercase tracking-[0.3em] text-gold">

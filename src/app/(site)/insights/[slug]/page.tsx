@@ -70,7 +70,7 @@ export default async function InsightArticlePage({ params }: { params: Params })
 
         {article.featuredImage ? (
           <header className="relative mt-10 h-[520px] w-full overflow-hidden bg-sand md:h-[760px]">
-            <Image src={article.featuredImage} alt="" fill sizes="(min-width: 768px) 1220px, 100vw" className="object-cover" priority />
+            <Image src={article.featuredImage} alt="" fill sizes="(min-width: 768px) 1220px, 100vw" className="object-cover" style={{ objectPosition: article.featuredImageFocus }} priority />
             <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-[rgba(28,24,19,0.84)] to-transparent" />
             <div className="absolute inset-x-6 bottom-8 text-ivory md:inset-x-16 md:bottom-16">
               <span className="inline-block bg-ivory px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal">

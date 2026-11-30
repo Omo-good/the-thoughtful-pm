@@ -16,6 +16,8 @@ export interface InsightMeta {
   category: string;
   /** All categories from Sanity, in Studio order. Local Markdown articles leave this unset. */
   categories?: { slug: string; label: string }[];
+  /** CSS object-position for the cover, set from the focal point chosen in Studio. */
+  featuredImageFocus?: string;
   /** Free-text tags from Studio. Searchable, not used for filter buttons. */
   tags?: string[];
   author: string;

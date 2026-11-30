@@ -27,6 +27,7 @@ type SanityArticle = {
   publishedAt: string;
   summary: string;
   coverUrl: string | null;
+  coverFocus: { x: number; y: number } | null;
 };
 
 type PortableBlock = {
@@ -49,6 +50,7 @@ function toMeta(a: SanityArticle): InsightMeta {
     updatedAt: null,
     readingTime: 1,
     featuredImage: a.coverUrl,
+    featuredImageFocus: a.coverFocus ? `${a.coverFocus.x * 100}% ${a.coverFocus.y * 100}%` : "50% 25%",
     featured: false,
     published: true,
     seoTitle: a.title,
