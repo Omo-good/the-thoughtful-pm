@@ -88,6 +88,7 @@ export default async function EditProject({ params, searchParams }: { params: Pr
                 Status
                 <select name="status" defaultValue={p.status} className={input}>
                   <option>Live</option>
+                  <option>Beta</option>
                   <option>In progress</option>
                   <option>Concept</option>
                 </select>
