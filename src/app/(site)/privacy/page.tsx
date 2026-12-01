@@ -51,11 +51,6 @@ const sections: { id: string; title: string; body: React.ReactNode }[] = [
       </>
     ),
   },
-  {
-    id: "p-compliance",
-    title: "Compliance",
-    body: "This policy has not been assessed against any specific privacy regulation or certification.",
-  },
 ];
 
 export default function PrivacyPage() {
