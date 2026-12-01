@@ -141,6 +141,15 @@ export async function getShowPrices(): Promise<boolean> {
   return siteConfig.pricing.showPrices;
 }
 
+/** Homepage switches from the back office. Missing values default to on. */
+export async function getHomeFlags(): Promise<{ showInsights: boolean; openToProjects: boolean }> {
+  const rows = await rest<{ show_insights: boolean; open_to_projects: boolean }[]>(
+    "site_settings?select=show_insights,open_to_projects&id=eq.1",
+  );
+  if (rows && rows.length > 0) return { showInsights: rows[0].show_insights, openToProjects: rows[0].open_to_projects };
+  return { showInsights: true, openToProjects: true };
+}
+
 /** The owner's portraits: one for the About page, one for the homepage. Null when not uploaded. */
 export async function getPortraits(): Promise<{
   about: { src: string; alt: string } | null;

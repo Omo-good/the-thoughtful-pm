@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/data/site-config";
-import { getPortraits, getProjects } from "@/lib/back-office";
+import { getHomeFlags, getPortraits, getProjects } from "@/lib/back-office";
+import { getInsightList } from "@/lib/insights-source";
+import { ArticleCard } from "@/components/insights/ArticleCard";
+
+// Back-office switches and new articles appear within five minutes, without a redeploy.
+export const revalidate = 300;
 import type { Project } from "@/data/projects";
 
 export const metadata: Metadata = buildMetadata({
@@ -61,6 +66,8 @@ export default async function HomePage() {
   const featuredProjects = projects.filter((p) => p.featured);
   const picks = (featuredProjects.length > 0 ? featuredProjects : projects).slice(0, 3);
   const [bigPick, ...smallPicks] = picks;
+  const { showInsights, openToProjects } = await getHomeFlags();
+  const latestInsights = showInsights ? (await getInsightList()).slice(0, 3) : [];
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
       {/* Hero */}
@@ -182,8 +189,27 @@ export default async function HomePage() {
         ) : null}
       </section>
 
+      {/* Latest insights: hidden when switched off in the back office, or when nothing is published */}
+      {latestInsights.length > 0 ? (
+        <section className="mx-6 mt-20 md:mx-[110px] md:mt-40">
+          <div className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-end sm:justify-between md:pb-9">
+            <div className="flex flex-col gap-4">
+              <span className={kicker}>Insights</span>
+              <h2 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-normal leading-[1.05]">Latest writing</h2>
+            </div>
+            <Link href="/insights" className={link}>All insights</Link>
+          </div>
+          <div className="grid gap-7 md:grid-cols-3">
+            {latestInsights.map((article) => (
+              <ArticleCard key={article.slug} article={article} as="h3" />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {/* Call to action */}
       <section className="mx-6 mt-20 flex flex-col items-start gap-10 bg-gold px-8 py-16 text-ivory md:mx-[110px] md:mt-40 md:flex-col md:items-start md:gap-5 md:px-[100px] md:py-28">
+        {openToProjects ? <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-ivory/80">Open to new projects</span> : null}
         <h2 className="font-display text-[clamp(2.75rem,6vw,4.75rem)] font-normal leading-[1.05]">Have an idea worth building?</h2>
         <p className="hidden max-w-[560px] text-lg leading-[1.6] md:block">Tell me what you&apos;re working on and we can explore whether I can help.</p>
         <Link href="/contact" className="inline-flex h-14 shrink-0 items-center bg-ivory px-10 text-[15px] font-medium text-charcoal hover:bg-sand md:h-16 md:px-11">
