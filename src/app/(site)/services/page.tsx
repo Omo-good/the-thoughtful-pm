@@ -5,6 +5,9 @@ import { getServices, getShowPrices } from "@/lib/back-office";
 import { siteConfig, absoluteUrl } from "@/data/site-config";
 import { JsonLd } from "@/components/ui/JsonLd";
 
+// Back-office changes to services and prices appear within five minutes, without a redeploy.
+export const revalidate = 300;
+
 export const metadata: Metadata = buildMetadata({
   title: "Services",
   description:
