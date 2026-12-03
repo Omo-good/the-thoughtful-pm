@@ -57,7 +57,8 @@ export default async function AboutPage() {
       <JsonLd data={personJsonLd} />
 
       {/* Portrait with the gold block offset behind it. Replace the placeholder with the approved portrait (at least 1600 × 2000 px). */}
-      <section className="grid gap-10 px-6 pt-16 md:mx-[110px] md:mt-[90px] md:grid-cols-[5fr_7fr] md:gap-[90px] md:px-0 md:pt-0">
+      <section className="flex flex-col gap-10 px-6 pt-16 md:mx-[110px] md:mt-[90px] md:gap-14 md:px-0 md:pt-0">
+        <div className="grid gap-10 md:grid-cols-[5fr_7fr] md:gap-[90px]">
         <AboutPhotos portrait={portrait} second={aboutSecond} />
         <div className="flex flex-col gap-8">
           <span className={kicker}>About</span>
@@ -73,7 +74,13 @@ export default async function AboutPage() {
           <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
             My approach brings together product strategy, discovery and execution. I work to understand business goals and user needs, explore opportunities, define product direction and translate decisions into clear requirements and actionable plans.
           </p>
-          <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
+        </div>
+        </div>
+
+        {/* Closing paragraph: sits under the text column so it lines up with the introduction above. */}
+        <div className="md:grid md:grid-cols-[5fr_7fr] md:gap-[90px]">
+          <div aria-hidden="true" className="hidden md:block" />
+          <p className="max-w-[62ch] text-lg leading-[1.75] text-[#4A4034] md:text-xl">
             Whether I&apos;m helping shape a product idea, defining an MVP or working with a team to move a product forward, my focus remains the same: bringing clarity to the process and helping teams build with purpose.
           </p>
         </div>
