@@ -20,21 +20,21 @@ export const metadata: Metadata = buildMetadata({
 const services = [
   {
     n: "01",
-    title: "PRD & Requirements Writing",
-    mobile: "Turn a product idea into clear requirements.",
-    desktop: "Turn a product idea into clear requirements that developers and designers can build from.",
+    title: "PRD & Requirements Sprint",
+    mobile: "Turn product ideas and business requirements into structured documentation that gives design and development teams the clarity they need to build with confidence.",
+    desktop: "Turn product ideas and business requirements into structured documentation that gives design and development teams the clarity they need to build with confidence.",
   },
   {
     n: "02",
     title: "MVP Planning",
-    mobile: "Decide what the first release should contain.",
-    desktop: "Decide what the first release should contain, and what should wait.",
+    mobile: "Define your first release with clarity. Identify your target users, prioritise essential features and establish a focused product scope before investing in development.",
+    desktop: "Define your first release with clarity. Identify your target users, prioritise essential features and establish a focused product scope before investing in development.",
   },
   {
     n: "03",
     title: "Product Discovery",
-    mobile: "Find the opportunities worth pursuing.",
-    desktop: "Understand the problem you're solving, and find the opportunities worth pursuing.",
+    mobile: "Uncover the problems worth solving, understand user needs and evaluate opportunities before committing resources to building a solution.",
+    desktop: "Uncover the problems worth solving, understand user needs and evaluate opportunities before committing resources to building a solution.",
   },
 ];
 
@@ -82,7 +82,7 @@ export default async function HomePage() {
         </h1>
         <div className="grid gap-10 md:mt-5 md:grid-cols-[5fr_4fr] md:items-end md:gap-20">
           <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
-            I help founders turn ideas into clearly defined products through thoughtful discovery, strategic planning and development-ready requirements.
+            I work with founders and growing businesses to clarify product opportunities, determine what to build, and translate ideas into actionable product plans and development-ready requirements.
           </p>
           <div className="flex flex-col gap-4 sm:flex-row md:justify-end md:gap-6">
             <Link href="/contact" className="inline-flex h-14 items-center justify-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep md:h-[60px]">
@@ -122,7 +122,10 @@ export default async function HomePage() {
         </div>
         <div className="flex flex-col gap-7 md:gap-9">
           <p className="font-display text-2xl leading-[1.45] md:text-[30px] md:text-charcoal">
-            I believe good Product Management goes beyond managing backlogs and writing requirements. It involves understanding problems, asking meaningful questions, making informed decisions and helping teams create solutions that matter.
+            I believe good Product Management starts with understanding people and the problems they face. It means asking the right questions, challenging assumptions, making informed decisions and working with teams to turn meaningful problems into products that deliver value.
+          </p>
+          <p className="font-display text-2xl leading-[1.45] md:text-[30px] md:text-charcoal">
+            At The Thoughtful PM, I bring structure, curiosity and strategic thinking to every stage of product development.
           </p>
           <Link href="/about" className={`${link} self-start tracking-[0.06em] md:tracking-normal`}>More about me</Link>
         </div>
