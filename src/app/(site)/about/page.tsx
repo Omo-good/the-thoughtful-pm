@@ -16,16 +16,30 @@ export const metadata: Metadata = buildMetadata({
 const kicker = "text-[11px] font-medium uppercase tracking-[0.34em] text-gold";
 
 const expertise = [
-  "Product Strategy",
-  "Product Discovery",
-  "Requirements Engineering",
-  "MVP Definition and Planning",
-  "Product Roadmapping",
-  "Feature Prioritisation",
-  "User Journey Mapping",
-  "Stakeholder Management",
-  "Product Delivery Coordination",
-  "AI-Assisted Product Execution",
+  {
+    title: "Product Strategy & Direction",
+    description: "Connecting business goals, product opportunities and direction.",
+  },
+  {
+    title: "Product Discovery & Research",
+    description: "Understanding users, identifying problems and evaluating opportunities.",
+  },
+  {
+    title: "MVP Definition & Planning",
+    description: "Defining product scope, release priorities and what to build first.",
+  },
+  {
+    title: "Product Requirements & Documentation",
+    description: "Translating product decisions into clear, actionable requirements.",
+  },
+  {
+    title: "Prioritisation & Roadmapping",
+    description: "Making informed trade-offs and establishing product priorities.",
+  },
+  {
+    title: "Product Delivery & Collaboration",
+    description: "Working across teams and coordinating progress towards product outcomes.",
+  },
 ];
 
 const personJsonLd = {
@@ -47,12 +61,20 @@ export default async function AboutPage() {
         <AboutPhotos portrait={portrait} second={aboutSecond} />
         <div className="flex flex-col gap-8">
           <span className={kicker}>About</span>
-          <h1 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] font-normal leading-[1.08]">Products are built by people, for people.</h1>
+          <h1 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] font-normal leading-[1.08]">
+            I bring clarity to ideas, structure to complexity, and intention to product decisions.
+          </h1>
           <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
-            Hi, I&apos;m Goodness, a Product Manager who believes building great products starts with asking better questions, understanding people and bringing clarity to complex problems.
+            Hi, I&apos;m Goodness, a Product Manager passionate about shaping ideas into products that solve meaningful problems.
           </p>
           <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
-            I believe good Product Management goes beyond managing backlogs and writing requirements. It involves understanding problems, asking meaningful questions, making informed decisions and helping teams create solutions that matter.
+            I believe great product work begins with understanding people, asking the right questions and identifying the problems worth solving. But good thinking must also translate into action.
+          </p>
+          <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
+            My approach brings together product strategy, discovery and execution. I work to understand business goals and user needs, explore opportunities, define product direction and translate decisions into clear requirements and actionable plans.
+          </p>
+          <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
+            Whether I&apos;m helping shape a product idea, defining an MVP or working with a team to move a product forward, my focus remains the same: bringing clarity to the process and helping teams build with purpose.
           </p>
         </div>
       </section>
@@ -65,9 +87,12 @@ export default async function AboutPage() {
           </div>
           <ol className="mt-10 grid gap-x-16 md:grid-cols-2">
             {expertise.map((item, index) => (
-              <li key={item} className="flex items-baseline gap-6 border-b border-[rgba(28,24,19,0.14)] py-5">
+              <li key={item.title} className="flex items-baseline gap-6 border-b border-[rgba(28,24,19,0.14)] py-5">
                 <span className="w-7 font-display text-base text-gold">{String(index + 1).padStart(2, "0")}</span>
-                <span className="text-lg">{item}</span>
+                <span className="flex flex-col gap-2">
+                  <span className="text-lg">{item.title}</span>
+                  <span className="text-base leading-[1.6] text-[#4A4034]">{item.description}</span>
+                </span>
               </li>
             ))}
           </ol>
