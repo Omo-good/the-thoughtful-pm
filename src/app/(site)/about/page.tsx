@@ -57,7 +57,7 @@ export default async function AboutPage() {
       <JsonLd data={personJsonLd} />
 
       {/* Portrait with the gold block offset behind it. Replace the placeholder with the approved portrait (at least 1600 × 2000 px). */}
-      <section className="flex flex-col gap-10 px-6 pt-16 md:mx-[110px] md:mt-[90px] md:gap-14 md:px-0 md:pt-0">
+      <section className="flex flex-col gap-10 px-6 pt-16 md:mx-[110px] md:mt-[90px] md:gap-8 md:px-0 md:pt-0">
         <div className="grid gap-10 md:grid-cols-[5fr_7fr] md:gap-[90px]">
         <AboutPhotos portrait={portrait} second={aboutSecond} />
         <div className="flex flex-col gap-8">
@@ -66,22 +66,12 @@ export default async function AboutPage() {
             I bring clarity to ideas, structure to complexity, and intention to product decisions.
           </h1>
           <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
-            Hi, I&apos;m Goodness, a Product Manager passionate about shaping ideas into products that solve meaningful problems.
+            Hi, I&apos;m Goodness, a Product Manager passionate about shaping ideas into products that solve meaningful problems. I believe good product work starts with understanding people, asking the right questions and identifying problems worth solving, then turning those insights into action.
           </p>
           <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
-            I believe great product work begins with understanding people, asking the right questions and identifying the problems worth solving. But good thinking must also translate into action.
-          </p>
-          <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
-            My approach brings together product strategy, discovery and execution. I work to understand business goals and user needs, explore opportunities, define product direction and translate decisions into clear requirements and actionable plans.
+            My approach combines product strategy, discovery and execution. I work to understand business goals and user needs, explore opportunities, define product direction, and translate decisions into clear requirements and actionable plans. Whether shaping an idea, defining an MVP or helping a team move a product forward, I focus on bringing clarity to the process and helping teams build with purpose.
           </p>
         </div>
-        </div>
-
-        {/* Closing paragraph: sits under the text column so it lines up with the introduction above. */}
-        <div>
-          <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
-            Whether I&apos;m helping shape a product idea, defining an MVP or working with a team to move a product forward, my focus remains the same: bringing clarity to the process and helping teams build with purpose.
-          </p>
         </div>
       </section>
 
