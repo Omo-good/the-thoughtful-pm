@@ -78,8 +78,8 @@ export default async function AboutPage() {
         </div>
 
         {/* Closing paragraph: sits under the text column so it lines up with the introduction above. */}
-        <div className="md:grid md:grid-cols-[5fr_7fr] md:gap-[90px]">
-          <p className="max-w-[62ch] text-lg leading-[1.75] text-[#4A4034] md:text-xl">
+        <div>
+          <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
             Whether I&apos;m helping shape a product idea, defining an MVP or working with a team to move a product forward, my focus remains the same: bringing clarity to the process and helping teams build with purpose.
           </p>
         </div>
