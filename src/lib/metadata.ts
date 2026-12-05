@@ -27,9 +27,9 @@ export function buildMetadata({ title, description, path, type = "website", publ
       locale: "en_US",
       type,
       // Page-level Open Graph replaces the root one, so the preview image must be repeated here.
-      images: [absoluteUrl("/opengraph-image")],
+      images: [absoluteUrl("/opengraph-image.jpg")],
       ...(type === "article" ? { publishedTime, modifiedTime } : {}),
     },
-    twitter: { card: "summary_large_image", title, description, images: [absoluteUrl("/opengraph-image")] },
+    twitter: { card: "summary_large_image", title, description, images: [absoluteUrl("/opengraph-image.jpg")] },
   };
 }
