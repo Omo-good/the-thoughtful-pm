@@ -15,8 +15,11 @@ async function portraitDataUrl(): Promise<string | null> {
     if (!src) return null;
     const res = await fetch(src, { signal: AbortSignal.timeout(8_000) });
     if (!res.ok) return null;
-    const type = res.headers.get("content-type") ?? "image/jpeg";
+    // The preview renderer only reads JPEG and PNG; other formats (WebP, AVIF, HEIC) would fail the whole image.
+    const type = (res.headers.get("content-type") ?? "").split(";")[0].trim();
+    if (type !== "image/jpeg" && type !== "image/png") return null;
     const bytes = Buffer.from(await res.arrayBuffer());
+    if (bytes.byteLength > 4_000_000) return null;
     return `data:${type};base64,${bytes.toString("base64")}`;
   } catch {
     return null;
