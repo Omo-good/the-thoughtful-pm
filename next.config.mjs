@@ -1,8 +1,7 @@
-import type { NextConfig } from "next";
-
 // Classic rendering: static pages are prerendered at build time, and dynamic routes
 // (article detail, search results) return real HTTP status codes, including 404s.
-const nextConfig: NextConfig = {
+// Plain JavaScript (not TypeScript) so Hostinger's build can load it without compiling it first.
+const nextConfig = {
   poweredByHeader: false,
   // Cover images from Sanity are served from its CDN; next/image needs this host allowed.
   images: {
