@@ -35,13 +35,13 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
         {heroSrc ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={heroSrc} alt={project.hero?.alt ?? ""} className="block h-auto w-full md:absolute md:inset-0 md:h-full md:object-cover" />
+            <img src={heroSrc} alt={project.hero?.alt ?? ""} className="block aspect-[16/9] w-full object-cover object-top md:absolute md:inset-0 md:aspect-auto md:h-full md:object-cover" />
             <span className="hidden md:absolute md:inset-0 md:block bg-gradient-to-t from-[#1C1813]/85 via-[#1C1813]/30 to-transparent" />
           </>
         ) : (
           <span className="absolute left-6 top-6 text-[11px] uppercase tracking-[0.2em] text-[#4A4034] md:left-6">Hero image · 2400 × 1350 px minimum</span>
         )}
-        <div className={`relative z-10 px-6 pb-16 md:px-[110px] md:pb-24 ${heroSrc ? "bg-charcoal text-ivory md:bg-transparent" : "text-charcoal"}`}>
+        <div className={`relative z-10 px-6 pb-16 pt-8 md:px-[110px] md:pb-24 md:pt-0 ${heroSrc ? "bg-charcoal text-ivory md:bg-transparent" : "text-charcoal"}`}>
           <p className="inline-block bg-ivory px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal">
             {project.tag}
           </p>
