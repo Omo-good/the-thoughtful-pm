@@ -12,6 +12,13 @@ const nextConfig = {
     serverActions: { bodySizeLimit: "6mb" },
   },
   reactStrictMode: true,
+  // Sanity's studio checks for React's dev-only captureOwnerStack, which production React does not export.
+  // Treat that missing export as a warning instead of a build error (Webpack build on Hostinger).
+  webpack(config) {
+    config.module.parser = config.module.parser ?? {};
+    config.module.parser.javascript = { ...config.module.parser.javascript, importExportsPresence: "warn" };
+    return config;
+  },
   turbopack: {
     rules: {
       // Tailwind CSS v4 compiles globals.css through its Turbopack loader (scaffold default).
