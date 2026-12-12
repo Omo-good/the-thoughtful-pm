@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { adminRest, currentToken } from "@/lib/admin";
+import { currentToken } from "@/lib/admin";
+import { query } from "@/lib/db";
 
 type ProjectRow = { published: boolean; cover_url: string | null };
 type ServiceRow = { visible: boolean };
@@ -14,9 +15,9 @@ export default async function AdminDashboard() {
   if (!token) redirect("/admin/login");
 
   const [projects, services, settings] = await Promise.all([
-    adminRest<ProjectRow[]>(token, "projects?select=published,cover_url").then((r) => r ?? []),
-    adminRest<ServiceRow[]>(token, "services?select=visible").then((r) => r ?? []),
-    adminRest<SettingsRow[]>(token, "site_settings?id=eq.1&select=display_name").then((r) => r ?? []),
+    query<ProjectRow>("SELECT published, cover_url FROM projects"),
+    query<ServiceRow>("SELECT visible FROM services"),
+    query<SettingsRow>("SELECT display_name FROM site_settings WHERE id = 1"),
   ]);
   const firstName = settings[0]?.display_name?.split(" ")[0] || "there";
 

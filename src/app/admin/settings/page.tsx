@@ -1,4 +1,5 @@
-import { adminRest, requireToken } from "@/lib/admin";
+import { asBools, requireToken } from "@/lib/admin";
+import { query } from "@/lib/db";
 import { saveSettings } from "../actions";
 import { SaveButton } from "../SaveButton";
 import { Dropzone } from "../Dropzone";
@@ -20,11 +21,11 @@ const input = "w-full border border-[rgba(28,24,19,0.2)] bg-[#FAF7F0] px-3.5 py-
 const help = "text-xs font-normal text-[#5C5244]";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  const token = await requireToken();
+  await requireToken();
   const { saved, error } = await searchParams;
-  const rows = await adminRest<Settings[]>(token, "site_settings?id=eq.1&select=*");
-  const s = rows?.[0];
-  if (!s) return <p className="text-sm text-[#5C5244]">No settings row found. Check the site_settings table in Supabase.</p>;
+  const rows = await query<Settings>("SELECT * FROM site_settings WHERE id = 1");
+  const s = asBools(rows[0], ["open_to_projects", "show_insights", "show_prices"]) as Settings | undefined;
+  if (!s) return <p className="text-sm text-[#5C5244]">No settings row found. Check the site_settings table in the database.</p>;
 
   return (
     <form action={saveSettings} className="flex flex-col gap-7">

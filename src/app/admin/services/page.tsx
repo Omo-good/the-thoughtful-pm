@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { adminRest, requireToken } from "@/lib/admin";
+import { requireToken } from "@/lib/admin";
+import { query } from "@/lib/db";
 import { createService } from "../actions";
 
 type Row = { slug: string; name: string; short_name: string; price_ngn: string; price_usd: string; price_unit: string | null; visible: boolean };
@@ -14,10 +15,13 @@ const errors: Record<string, string> = {
 };
 
 export default async function AdminServices({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  const token = await requireToken();
+  await requireToken();
   const { saved, error } = await searchParams;
-  const rows =
-    (await adminRest<Row[]>(token, "services?select=slug,name,short_name,price_ngn,price_usd,price_unit,visible&order=sort_order.asc")) ?? [];
+  const rows = (
+    await query<Omit<Row, "visible"> & { visible: number }>(
+      "SELECT slug, name, short_name, price_ngn, price_usd, price_unit, visible FROM services ORDER BY sort_order ASC",
+    )
+  ).map((r) => ({ ...r, visible: Boolean(r.visible) }));
 
   return (
     <>

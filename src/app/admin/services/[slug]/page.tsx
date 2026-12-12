@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { adminRest, requireToken } from "@/lib/admin";
+import { asBools, requireToken } from "@/lib/admin";
+import { query } from "@/lib/db";
 import { saveService } from "../../actions";
 
 type Service = {
@@ -16,10 +17,13 @@ const input = "w-full border border-[rgba(28,24,19,0.2)] bg-[#FAF7F0] px-3.5 py-
 const kicker = "text-[11px] font-medium uppercase tracking-[0.3em] text-gold";
 
 export default async function EditService({ params }: { params: Promise<{ slug: string }> }) {
-  const token = await requireToken();
+  await requireToken();
   const { slug } = await params;
-  const rows = await adminRest<Service[]>(token, `services?slug=eq.${encodeURIComponent(slug)}&select=*`);
-  const s = rows?.[0];
+  const rows = await query<Service>(
+    "SELECT *, deliverables_json AS deliverables FROM services WHERE slug = ?",
+    [slug],
+  );
+  const s = asBools(rows[0], ["visible"]) as Service | undefined;
   if (!s) notFound();
 
   return (

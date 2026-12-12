@@ -3,7 +3,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { ADMIN_COOKIE, adminRest, adminWrite, requireToken, signInWithPassword, uploadCaseImage } from "@/lib/admin";
+import { query } from "@/lib/db";
+import { ADMIN_COOKIE, requireToken, signInWithPassword, updateRow, uploadImage } from "@/lib/admin";
 
 export async function signIn(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
@@ -33,14 +34,10 @@ function revalidatePublic() {
 }
 
 export async function setPublished(formData: FormData) {
-  const token = await requireToken();
+  await requireToken();
   const slug = String(formData.get("slug") ?? "");
   const published = formData.get("published") === "true";
-  await adminRest(token, `projects?slug=eq.${encodeURIComponent(slug)}`, {
-    method: "PATCH",
-    body: { published, updated_at: new Date().toISOString() },
-    prefer: "return=minimal",
-  });
+  await updateRow("projects", "slug", slug, { published });
   revalidatePublic();
   revalidatePath("/admin/projects");
 }
@@ -78,7 +75,7 @@ function parseShots(value: FormDataEntryValue | null): Shot[] {
 }
 
 export async function saveProject(formData: FormData) {
-  const token = await requireToken();
+  await requireToken();
   const slug = String(formData.get("slug") ?? "");
 
   // Images: a new upload replaces the URL; otherwise the typed or current URL is kept.
@@ -86,7 +83,7 @@ export async function saveProject(formData: FormData) {
   let coverUrl = String(formData.get("cover_url") ?? "").trim() || null;
   const coverFile = fileOf(formData.get("cover_file"));
   if (coverFile) {
-    const url = await uploadCaseImage(token, slug, coverFile);
+    const url = await uploadImage(slug, coverFile);
     if (url) coverUrl = url;
     else uploadFailed = true;
   }
@@ -95,7 +92,7 @@ export async function saveProject(formData: FormData) {
   if (formData.get("clear_hero") === "on") heroUrl = null;
   const heroFile = fileOf(formData.get("hero_file"));
   if (heroFile) {
-    const url = await uploadCaseImage(token, slug, heroFile);
+    const url = await uploadImage(slug, heroFile);
     if (url) heroUrl = url;
     else uploadFailed = true;
   }
@@ -104,7 +101,7 @@ export async function saveProject(formData: FormData) {
   if (formData.get("clear_role_image") === "on") roleImageUrl = null;
   const roleImageFile = fileOf(formData.get("role_image_file"));
   if (roleImageFile) {
-    const url = await uploadCaseImage(token, slug, roleImageFile);
+    const url = await uploadImage(slug, roleImageFile);
     if (url) roleImageUrl = url;
     else uploadFailed = true;
   }
@@ -119,7 +116,7 @@ export async function saveProject(formData: FormData) {
     if (shots.length >= 8) break;
     const file = fileOf(value);
     if (!file) continue;
-    const url = await uploadCaseImage(token, slug, file);
+    const url = await uploadImage(slug, file);
     if (url) shots.push({ url, alt: "" });
     else uploadFailed = true;
   }
@@ -162,24 +159,23 @@ export async function saveProject(formData: FormData) {
     product_url: safeLink(formData.get("product_url")),
     store_url: safeLink(formData.get("store_url")),
     highlights: lines(formData.get("highlights")),
-    updated_at: new Date().toISOString(),
   };
 
-  const saved = await adminWrite(token, `projects?slug=eq.${encodeURIComponent(slug)}`, body);
+  const saved = await updateRow("projects", "slug", slug, body).then(() => true, () => false);
   revalidatePublic();
   const problem = !saved ? "&error=save" : uploadFailed ? "&error=upload" : "";
   redirect(`/admin/projects/${encodeURIComponent(slug)}?saved=1${problem}`);
 }
 
 export async function saveSettings(formData: FormData) {
-  const token = await requireToken();
+  await requireToken();
 
   let uploadFailed = false;
   let portraitUrl = String(formData.get("portrait_url_current") ?? "").trim() || null;
   if (formData.get("clear_portrait") === "on") portraitUrl = null;
   const portraitFile = fileOf(formData.get("portrait_file"));
   if (portraitFile) {
-    const url = await uploadCaseImage(token, "site", portraitFile);
+    const url = await uploadImage("site", portraitFile);
     if (url) portraitUrl = url;
     else uploadFailed = true;
   }
@@ -188,7 +184,7 @@ export async function saveSettings(formData: FormData) {
   if (formData.get("clear_home_portrait") === "on") homePortraitUrl = null;
   const homePortraitFile = fileOf(formData.get("home_portrait_file"));
   if (homePortraitFile) {
-    const url = await uploadCaseImage(token, "site", homePortraitFile);
+    const url = await uploadImage("site", homePortraitFile);
     if (url) homePortraitUrl = url;
     else uploadFailed = true;
   }
@@ -197,7 +193,7 @@ export async function saveSettings(formData: FormData) {
   if (formData.get("clear_about_second") === "on") aboutSecondUrl = null;
   const aboutSecondFile = fileOf(formData.get("about_second_file"));
   if (aboutSecondFile) {
-    const url = await uploadCaseImage(token, "site", aboutSecondFile);
+    const url = await uploadImage("site", aboutSecondFile);
     if (url) aboutSecondUrl = url;
     else uploadFailed = true;
   }
@@ -218,16 +214,15 @@ export async function saveSettings(formData: FormData) {
     show_prices: formData.get("show_prices") === "on",
     show_insights: formData.get("show_insights") === "on",
     default_description: String(formData.get("default_description") ?? "").trim() || null,
-    updated_at: new Date().toISOString(),
   };
-  const saved = await adminWrite(token, "site_settings?id=eq.1", body);
+  const saved = await updateRow("site_settings", "id", 1, body).then(() => true, () => false);
   revalidatePublic();
   const problem = !saved ? "&error=save" : uploadFailed ? "&error=upload" : "";
   redirect(`/admin/settings?saved=1${problem}`);
 }
 
 export async function saveService(formData: FormData) {
-  const token = await requireToken();
+  await requireToken();
   const slug = String(formData.get("slug") ?? "");
   const deliverables = lines(formData.get("deliverables"));
   const body = {
@@ -245,16 +240,15 @@ export async function saveService(formData: FormData) {
     note: String(formData.get("note") ?? "").trim() || null,
     sort_order: Number.parseInt(String(formData.get("sort_order") ?? "0"), 10) || 0,
     visible: formData.get("visible") === "on",
-    updated_at: new Date().toISOString(),
   };
-  await adminRest(token, `services?slug=eq.${encodeURIComponent(slug)}`, { method: "PATCH", body, prefer: "return=minimal" });
+  await updateRow("services", "slug", slug, body);
   revalidatePublic();
   redirect(`/admin/services?saved=${encodeURIComponent(slug)}`);
 }
 
 // Creates a draft project that is not shown to visitors until it is published.
 export async function createProject(formData: FormData) {
-  const token = await requireToken();
+  await requireToken();
   const name = String(formData.get("name") ?? "").trim().slice(0, 120);
   // The web address is optional: when it is left blank, it is made from the name.
   const slug = String(formData.get("slug") || name)
@@ -265,24 +259,14 @@ export async function createProject(formData: FormData) {
     .slice(0, 80);
   if (!name || !slug) redirect("/admin/projects?error=missing");
 
-  const existing = await adminRest<{ slug: string }[]>(token, `projects?select=slug&slug=eq.${encodeURIComponent(slug)}`);
-  if (existing && existing.length > 0) redirect("/admin/projects?error=taken");
+  const existing = await query("SELECT slug FROM projects WHERE slug = ?", [slug]);
+  if (existing.length > 0) redirect("/admin/projects?error=taken");
 
-  const last = await adminRest<{ sort_order: number }[]>(token, "projects?select=sort_order&order=sort_order.desc&limit=1");
-  const created = await adminRest<unknown[]>(token, "projects", {
-    method: "POST",
-    body: {
-      slug,
-      name,
-      tagline: "",
-      status: "Concept",
-      published: false,
-      featured: false,
-      sort_order: (last?.[0]?.sort_order ?? 0) + 1,
-      updated_at: new Date().toISOString(),
-    },
-    prefer: "return=representation",
-  });
+  const last = await query<{ sort_order: number }>("SELECT sort_order FROM projects ORDER BY sort_order DESC LIMIT 1");
+  const created = await query(
+    "INSERT INTO projects (slug, name, tagline, status, published, featured, sort_order) VALUES (?, ?, '', 'Concept', 0, 0, ?)",
+    [slug, name, (last[0]?.sort_order ?? 0) + 1],
+  ).then(() => true, () => false);
   if (!created) redirect("/admin/projects?error=failed");
 
   revalidatePath("/admin/projects");
@@ -291,7 +275,7 @@ export async function createProject(formData: FormData) {
 
 // Creates a hidden service. It stays off the Services page until it is made visible and filled in.
 export async function createService(formData: FormData) {
-  const token = await requireToken();
+  await requireToken();
   const name = String(formData.get("name") ?? "").trim().slice(0, 120);
   // The web address is optional: when it is left blank, it is made from the name.
   const slug = String(formData.get("slug") || name)
@@ -302,32 +286,29 @@ export async function createService(formData: FormData) {
     .slice(0, 80);
   if (!name || !slug) redirect("/admin/services?error=missing");
 
-  const existing = await adminRest<{ slug: string }[]>(token, `services?select=slug&slug=eq.${encodeURIComponent(slug)}`);
-  if (existing && existing.length > 0) redirect("/admin/services?error=taken");
+  const existing = await query("SELECT slug FROM services WHERE slug = ?", [slug]);
+  if (existing.length > 0) redirect("/admin/services?error=taken");
 
-  const last = await adminRest<{ sort_order: number }[]>(token, "services?select=sort_order&order=sort_order.desc&limit=1");
-  const created = await adminRest<unknown[]>(token, "services", {
-    method: "POST",
-    body: {
-      slug,
-      name,
-      short_name: name,
-      target_customer: "",
-      problem: "",
-      deliverables: [],
-      price_ngn: "",
-      price_usd: "",
-      cta_label: "Request this service",
-      enquiry_value: name,
-      sort_order: (last?.[0]?.sort_order ?? 0) + 1,
-      visible: false,
-      updated_at: new Date().toISOString(),
-    },
-    prefer: "return=representation",
-  });
+  const last = await query<{ sort_order: number }>("SELECT sort_order FROM services ORDER BY sort_order DESC LIMIT 1");
+  const created = await query(
+    `INSERT INTO services (slug, name, short_name, target_customer, problem, deliverables_json, price_ngn, price_usd,
+       cta_label, enquiry_value, sort_order, visible)
+     VALUES (?, ?, ?, '', '', '[]', '', '', 'Request this service', ?, ?, 0)`,
+    [slug, name, name, name, (last[0]?.sort_order ?? 0) + 1],
+  ).then(() => true, () => false);
   if (!created) redirect("/admin/services?error=failed");
 
   revalidatePublic();
   revalidatePath("/admin/services");
   redirect(`/admin/services/${encodeURIComponent(slug)}?created=1`);
+}
+
+// Marks an enquiry as handled, or back to new.
+export async function setEnquiryHandled(formData: FormData) {
+  await requireToken();
+  const id = Number.parseInt(String(formData.get("id") ?? ""), 10);
+  if (!Number.isInteger(id) || id < 1) return;
+  const handled = formData.get("handled") === "true" ? 1 : 0;
+  await query("UPDATE enquiries SET handled = ? WHERE id = ?", [handled, id]);
+  revalidatePath("/admin/enquiries");
 }

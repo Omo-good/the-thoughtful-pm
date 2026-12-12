@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { adminRest, requireToken } from "@/lib/admin";
+import { requireToken } from "@/lib/admin";
+import { query } from "@/lib/db";
 import { createProject, setPublished } from "../actions";
 
 type Row = {
@@ -24,13 +25,13 @@ const errors: Record<string, string> = {
 };
 
 export default async function AdminProjects({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
-  const token = await requireToken();
+  await requireToken();
   const { saved, error } = await searchParams;
-  const rows =
-    (await adminRest<Row[]>(
-      token,
-      "projects?select=slug,name,tagline,category,role,platform,status,published,cover_url&order=sort_order.asc,name.asc",
-    )) ?? [];
+  const rows = (
+    await query<Omit<Row, "published"> & { published: number }>(
+      "SELECT slug, name, tagline, category, role, platform, status, published, cover_url FROM projects ORDER BY sort_order ASC, name ASC",
+    )
+  ).map((r) => ({ ...r, published: Boolean(r.published) }));
 
   return (
     <>
