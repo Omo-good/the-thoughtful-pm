@@ -31,17 +31,17 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
         </Link>
       </div>
 
-      <header className="relative mt-8 flex h-[560px] items-end overflow-hidden bg-sand md:h-[880px]">
+      <header className={`relative mt-8 flex flex-col overflow-hidden bg-sand md:h-[880px] md:flex-row md:items-end ${heroSrc ? "" : "h-[560px]"}`}>
         {heroSrc ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={heroSrc} alt={project.hero?.alt ?? ""} className="absolute inset-0 h-full w-full object-cover" />
-            <span className="absolute inset-0 bg-gradient-to-t from-[#1C1813]/85 via-[#1C1813]/30 to-transparent" />
+            <img src={heroSrc} alt={project.hero?.alt ?? ""} className="block h-auto w-full md:absolute md:inset-0 md:h-full md:object-cover" />
+            <span className="hidden md:absolute md:inset-0 md:block bg-gradient-to-t from-[#1C1813]/85 via-[#1C1813]/30 to-transparent" />
           </>
         ) : (
           <span className="absolute left-6 top-6 text-[11px] uppercase tracking-[0.2em] text-[#4A4034] md:left-6">Hero image · 2400 × 1350 px minimum</span>
         )}
-        <div className={`relative z-10 px-6 pb-16 md:px-[110px] md:pb-24 ${heroSrc ? "text-ivory" : "text-charcoal"}`}>
+        <div className={`relative z-10 px-6 pb-16 md:px-[110px] md:pb-24 ${heroSrc ? "bg-charcoal text-ivory md:bg-transparent" : "text-charcoal"}`}>
           <p className="inline-block bg-ivory px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal">
             {project.tag}
           </p>
