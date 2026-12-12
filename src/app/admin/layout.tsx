@@ -23,19 +23,21 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <div className="grid min-h-screen bg-ivory text-charcoal md:grid-cols-[240px_1fr]">
-      <aside aria-label="Back office navigation" className="flex flex-col gap-1 bg-charcoal px-5 py-8 text-[#EFE6D4]">
-        <p className="mx-2.5 mb-10 font-display text-[24px] leading-tight">
-          The Thoughtful PM<span className="text-[#D2B98E]">.</span>
+    <div className="grid min-h-screen grid-cols-[112px_minmax(0,1fr)] bg-ivory text-charcoal md:grid-cols-[240px_minmax(0,1fr)]">
+      <aside aria-label="Back office navigation" className="flex flex-col gap-1 bg-charcoal px-2 py-6 text-[#EFE6D4] md:px-5 md:py-8">
+        <p className="mx-1.5 mb-6 font-display text-[20px] leading-tight md:mx-2.5 md:mb-10 md:text-[24px]">
+          <span className="md:hidden">TP</span>
+          <span className="hidden md:inline">The Thoughtful PM</span>
+          <span className="text-[#D2B98E]">.</span>
         </p>
         <AdminNav />
         <form action={signOut} className="mt-auto">
-          <button type="submit" className="flex h-10 w-full items-center px-3.5 text-left text-sm text-[#CDBFA6] hover:text-ivory">
+          <button type="submit" className="flex min-h-10 w-full items-center px-2 text-left text-xs text-[#CDBFA6] hover:text-ivory md:px-3.5 md:text-sm">
             Sign out
           </button>
         </form>
       </aside>
-      <main className="flex flex-col gap-7 px-6 py-10 md:px-14 md:py-11">{children}</main>
+      <main className="flex min-w-0 flex-col gap-7 px-4 py-6 md:px-14 md:py-11">{children}</main>
     </div>
   );
 }
