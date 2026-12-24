@@ -133,6 +133,14 @@ export default async function InsightArticlePage({ params }: { params: Params })
             ) : null}
             <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Share</span>
             <ShareButton title={article.title} path={`/insights/${article.slug}`} />
+            <a
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(absoluteUrl(`/insights/${article.slug}`))}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-teal px-4 text-sm font-medium text-teal hover:bg-teal hover:text-paper"
+            >
+              Share on LinkedIn
+            </a>
           </aside>
         </div>
       </article>
