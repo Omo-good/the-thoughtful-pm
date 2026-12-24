@@ -22,7 +22,6 @@ export const siteConfig = {
   instagramUrl: envValue(process.env.NEXT_PUBLIC_INSTAGRAM_URL),
   locale: "en",
   /** Server-only. Never imported by client components. */
-  formspreeEndpoint: envValue(process.env.FORMSPREE_ENDPOINT),
   pricing: {
     /** Product Owner switch: set to false to hide public prices and show "Request a Quote". */
     showPrices: true,

@@ -4,6 +4,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { query } from "@/lib/db";
+import { sendEnquiryAlert } from "@/lib/enquiry-alerts";
+import { isManualStatus, REOPENABLE_STATUSES, isEnquiryStatus } from "@/lib/enquiry-status";
 import { ADMIN_COOKIE, requireToken, signInWithPassword, updateRow, uploadImage } from "@/lib/admin";
 
 export async function signIn(formData: FormData) {
@@ -310,5 +312,65 @@ export async function setEnquiryHandled(formData: FormData) {
   if (!Number.isInteger(id) || id < 1) return;
   const handled = formData.get("handled") === "true" ? 1 : 0;
   await query("UPDATE enquiries SET handled = ? WHERE id = ?", [handled, id]);
+  revalidatePath("/admin/enquiries");
+}
+
+export async function resendEnquiryAlert(formData: FormData) {
+  await requireToken();
+  const id = Number.parseInt(String(formData.get("id") ?? ""), 10);
+  if (!Number.isInteger(id) || id < 1) return;
+  await sendEnquiryAlert(id);
+  revalidatePath("/admin/enquiries");
+}
+
+function enquiryId(formData: FormData): number | null {
+  const id = Number.parseInt(String(formData.get("id") ?? ""), 10);
+  return Number.isInteger(id) && id >= 1 ? id : null;
+}
+
+// Changes an enquiry's status by hand, and records the change in its history.
+export async function setEnquiryStatus(formData: FormData) {
+  await requireToken();
+  const id = enquiryId(formData);
+  const status = String(formData.get("status") ?? "");
+  if (!id || !isManualStatus(status)) return;
+  const current = await query<{ status: string }>("SELECT status FROM enquiries WHERE id = ?", [id]);
+  if (!current[0] || current[0].status === status) return;
+  const reason = String(formData.get("reason") ?? "").trim().slice(0, 500) || null;
+  await query("UPDATE enquiries SET status = ?, handled = ? WHERE id = ?", [status, status === "New" ? 0 : 1, id]);
+  await query("INSERT INTO enquiry_history (enquiry_id, from_status, to_status, reason) VALUES (?, ?, ?, ?)", [
+    id,
+    current[0].status,
+    status,
+    reason,
+  ]);
+  revalidatePath("/admin/enquiries");
+}
+
+// Adds a private note. Notes are never shown to the enquirer.
+export async function addEnquiryNote(formData: FormData) {
+  await requireToken();
+  const id = enquiryId(formData);
+  const body = String(formData.get("body") ?? "").trim().slice(0, 2000);
+  if (!id || !body) return;
+  await query("INSERT INTO enquiry_notes (enquiry_id, body) VALUES (?, ?)", [id, body]);
+  revalidatePath("/admin/enquiries");
+}
+
+// Moves a declined or closed enquiry back to New. A reason is required, and it is kept in the history.
+export async function reopenEnquiry(formData: FormData) {
+  await requireToken();
+  const id = enquiryId(formData);
+  const reason = String(formData.get("reason") ?? "").trim().slice(0, 500);
+  if (!id || !reason) return;
+  const current = await query<{ status: string }>("SELECT status FROM enquiries WHERE id = ?", [id]);
+  const from = current[0]?.status;
+  if (!from || !isEnquiryStatus(from) || !REOPENABLE_STATUSES.includes(from)) return;
+  await query("UPDATE enquiries SET status = 'New', handled = 0 WHERE id = ?", [id]);
+  await query("INSERT INTO enquiry_history (enquiry_id, from_status, to_status, reason) VALUES (?, ?, 'New', ?)", [
+    id,
+    from,
+    `Reopened: ${reason}`,
+  ]);
   revalidatePath("/admin/enquiries");
 }
