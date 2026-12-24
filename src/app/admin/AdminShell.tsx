@@ -23,8 +23,8 @@ export function AdminShell({ children, signOutAction }: Props) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-ivory text-charcoal md:grid md:grid-cols-[240px_minmax(0,1fr)]">
-      <header className="sticky top-0 z-30 flex items-center justify-between bg-charcoal px-4 py-3 text-[#EFE6D4] md:hidden">
+    <div className="min-h-screen bg-ivory text-charcoal md:grid md:grid-cols-[240px_minmax(0,1fr)] print:block print:bg-white">
+      <header className="sticky top-0 z-30 flex items-center justify-between bg-charcoal px-4 py-3 text-[#EFE6D4] md:hidden print:hidden">
         <p className="font-display text-[20px] leading-tight">
           The Thoughtful PM<span className="text-[#D2B98E]">.</span>
         </p>
@@ -68,7 +68,7 @@ export function AdminShell({ children, signOutAction }: Props) {
         </div>
       ) : null}
 
-      <aside aria-label="Back office navigation" className="hidden flex-col gap-1 bg-charcoal px-5 py-8 text-[#EFE6D4] md:flex">
+      <aside aria-label="Back office navigation" className="hidden flex-col gap-1 bg-charcoal px-5 py-8 text-[#EFE6D4] md:flex print:hidden">
         <p className="mx-2.5 mb-10 font-display text-[24px] leading-tight">
           The Thoughtful PM<span className="text-[#D2B98E]">.</span>
         </p>
@@ -76,7 +76,7 @@ export function AdminShell({ children, signOutAction }: Props) {
         <SignOut action={signOutAction} />
       </aside>
 
-      <main className="flex min-w-0 flex-col gap-7 px-4 py-6 md:px-14 md:py-11">{children}</main>
+      <main className="flex min-w-0 flex-col gap-7 px-4 py-6 md:px-14 md:py-11 print:p-0">{children}</main>
     </div>
   );
 }

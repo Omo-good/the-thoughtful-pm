@@ -8,6 +8,13 @@ const navItems = [
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/services", label: "Services" },
   { href: "/admin/enquiries", label: "Enquiries" },
+  { href: "/admin/proposals", label: "Proposals" },
+  { href: "/admin/clients", label: "Clients" },
+  { href: "/admin/engagements", label: "Engagements" },
+  { href: "/admin/invoices", label: "Invoices" },
+  { href: "/admin/payments", label: "Payments" },
+  { href: "/admin/receipts", label: "Receipts" },
+  { href: "/admin/reports", label: "Reports" },
   { href: "/admin/insights", label: "Insights" },
   { href: "/admin/settings", label: "Site settings" },
 ];
