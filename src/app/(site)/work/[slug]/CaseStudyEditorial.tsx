@@ -50,7 +50,7 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
       </header>
 
       {facts.length > 0 || project.productUrl || project.storeUrl ? (
-        <section className="grid grid-cols-1 border-b border-[rgba(28,24,19,0.14)] bg-panel md:grid-cols-4">
+        <section className="grid grid-cols-1 border-b border-[rgba(28,24,19,0.14)] bg-sand md:grid-cols-4">
           {facts.map((fact) => (
             <div key={fact.label} className="border-b border-[rgba(28,24,19,0.14)] px-6 py-10 md:border-b-0 md:border-r md:px-10 md:py-11">
               <p className={label}>{fact.label}</p>

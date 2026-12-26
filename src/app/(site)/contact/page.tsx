@@ -36,7 +36,7 @@ export default async function ContactPage() {
             </a>
           </div>
         </div>
-        <div className="bg-panel p-8 md:p-[60px]">
+        <div className="bg-sand p-8 md:p-[60px]">
           {/* The fallback is the same form with no preselection, so the page does not shift when ?service= is read. */}
           <Suspense fallback={<ContactPanel initialService="" fallbackEmail={siteConfig.email} services={services} />}>
             <ContactPanelFromUrl fallbackEmail={siteConfig.email} services={services} />
