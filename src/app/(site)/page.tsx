@@ -19,42 +19,36 @@ export const metadata: Metadata = buildMetadata({
 // Copy from the approved homepage boards. Mobile and desktop wording differ, as on the boards.
 const services = [
   {
-    n: "01",
     title: "PRD & Requirements Sprint",
-    mobile: "Turn product ideas and business requirements into structured documentation that gives design and development teams the clarity they need to build with confidence.",
-    desktop: "Turn product ideas and business requirements into structured documentation that gives design and development teams the clarity they need to build with confidence.",
+    text: "Turn product ideas and business requirements into structured documentation that gives design and development teams the clarity they need to build with confidence.",
   },
   {
-    n: "02",
     title: "MVP Planning",
-    mobile: "Define your first release with clarity. Identify your target users, prioritise essential features and establish a focused product scope before investing in development.",
-    desktop: "Define your first release with clarity. Identify your target users, prioritise essential features and establish a focused product scope before investing in development.",
+    text: "Define your first release with clarity. Identify your target users, prioritise essential features and establish a focused product scope before investing in development.",
   },
   {
-    n: "03",
     title: "Product Discovery",
-    mobile: "Uncover the problems worth solving, understand user needs and evaluate opportunities before committing resources to building a solution.",
-    desktop: "Uncover the problems worth solving, understand user needs and evaluate opportunities before committing resources to building a solution.",
+    text: "Uncover the problems worth solving, understand user needs and evaluate opportunities before committing resources to building a solution.",
   },
 ];
 
-const kicker = "text-[11px] font-medium uppercase tracking-[0.34em] text-gold";
 const link = "text-sm text-gold underline underline-offset-8";
 
-function WorkTile({ project, className, textClass, nameClass }: { project: Project; className: string; textClass: string; nameClass: string }) {
+function WorkTile({ project }: { project: Project }) {
   return (
-    <Link href={`/work/${project.slug}`} className={`relative flex flex-col justify-end overflow-hidden p-8 md:p-10 ${className} ${project.cover ? "text-ivory" : textClass}`}>
-      {project.cover ? (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={project.cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <span className="absolute inset-0 bg-gradient-to-t from-[#1C1813]/85 via-[#1C1813]/30 to-transparent" />
-        </>
-      ) : null}
-      <span className="relative z-10 mb-3.5 text-[11px] uppercase tracking-[0.3em] opacity-80">{project.tag}</span>
-      <span className={`relative z-10 font-display leading-none ${nameClass}`}>{project.name}</span>
-      <span className="relative z-10 mt-3.5 max-w-[520px] text-[15px] leading-[1.6] opacity-90">{project.tagline}</span>
-      <span className="relative z-10 mt-5 text-[13px] underline underline-offset-[6px]">Read the case study →</span>
+    <Link href={`/work/${project.slug}`} className="group flex flex-col gap-5">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-sand">
+        {project.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={project.cover} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+        ) : null}
+      </div>
+      <div className="flex flex-col gap-2">
+        <span className="text-[11px] uppercase tracking-[0.3em] text-gold">{project.tag}</span>
+        <span className="font-display text-[32px] leading-[1.1] text-charcoal">{project.name}</span>
+        <span className="max-w-[520px] text-[15px] leading-[1.6] text-[#4A4034]">{project.tagline}</span>
+        <span className="mt-1 text-sm text-gold underline underline-offset-[6px]">Read the case study</span>
+      </div>
     </Link>
   );
 }
@@ -65,17 +59,12 @@ export default async function HomePage() {
   // Selected work: projects marked Featured in the back office, in display order; the first published projects if none are marked.
   const featuredProjects = projects.filter((p) => p.featured);
   const picks = (featuredProjects.length > 0 ? featuredProjects : projects).slice(0, 3);
-  const [bigPick, ...smallPicks] = picks;
-  const { showInsights, openToProjects } = await getHomeFlags();
+  const { showInsights } = await getHomeFlags();
   const latestInsights = showInsights ? (await getInsightList()).slice(0, 3) : [];
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
       {/* Hero */}
       <section className="flex flex-col gap-8 px-6 pt-16 md:gap-10 md:px-[110px] md:pt-[110px]">
-        <span className={kicker}>
-          <span className="md:hidden">Product Strategy · Discovery · Requirements</span>
-          <span className="hidden md:inline">Product Management</span>
-        </span>
         <h1 className="font-display text-[clamp(2.75rem,8vw,8.25rem)] font-normal leading-[0.98] tracking-[-0.02em]">
           Great products don&apos;t happen by accident.{" "}
           <em className="text-gold">They&apos;re built with intention.</em>
@@ -84,12 +73,12 @@ export default async function HomePage() {
           <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
             I work with founders and growing businesses to clarify product opportunities, determine what to build, and translate ideas into actionable product plans and development-ready requirements.
           </p>
-          <div className="flex flex-col gap-4 sm:flex-row md:justify-end md:gap-6">
-            <Link href="/contact" className="inline-flex h-14 items-center justify-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep md:h-[60px]">
+          <div className="flex flex-col items-start gap-5 md:items-end md:gap-6">
+            <Link href="/contact" className="inline-flex h-14 w-full items-center justify-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep sm:w-auto md:h-[60px]">
               Work With Me
             </Link>
-            <Link href="/work" className="inline-flex h-14 items-center justify-center px-10 text-[15px] shadow-[inset_0_0_0_1px_rgba(212,162,76,0.6)] hover:bg-sand md:h-[60px]">
-              Explore My Work
+            <Link href="/work" className="text-sm text-gold underline underline-offset-8">
+              Explore my work
             </Link>
           </div>
         </div>
@@ -117,7 +106,6 @@ export default async function HomePage() {
       {/* About */}
       <section className="mx-6 mt-20 grid gap-8 md:mx-[110px] md:mt-40 md:grid-cols-[4fr_8fr] md:gap-[100px]">
         <div className="flex flex-col gap-5 md:gap-[22px]">
-          <span className={kicker}>About</span>
           <h2 className="font-display text-[clamp(2.25rem,4.5vw,3.75rem)] font-normal leading-[1.08]">Products are built by people, for people.</h2>
         </div>
         <div className="flex flex-col gap-7 md:gap-9">
@@ -132,62 +120,33 @@ export default async function HomePage() {
       </section>
 
       {/* Services */}
-      <section className="mx-6 mt-20 border-t border-sand md:mx-[110px] md:mt-40">
-        <div className="flex items-baseline justify-between pb-8 pt-10 md:pb-10 md:pt-12">
-          <div className="flex flex-col gap-3">
-            <span className={`${kicker} md:hidden`}>Services</span>
-            <h2 className="font-display text-[clamp(2rem,4.5vw,3.75rem)] font-normal">
-              <span className="md:hidden">What I can help with</span>
-              <span className="hidden md:inline">Services</span>
-            </h2>
-          </div>
+      <section className="mx-6 mt-20 md:mx-[110px] md:mt-40">
+        <div className="flex items-baseline justify-between gap-6 pb-8 md:pb-10">
+          <h2 className="font-display text-[clamp(2rem,4.5vw,3.75rem)] font-normal">What I can help with</h2>
           <Link href="/services" className={`${link} hidden sm:inline`}>All services</Link>
         </div>
-        <div className="grid gap-6 md:grid-cols-3">
+        <ul className="flex flex-col">
           {services.map((s) => (
-            <div key={s.n} className="flex flex-col gap-3 bg-panel p-8 md:min-h-[300px] md:gap-[18px] md:p-12">
-              <span className={kicker}>{s.n}</span>
-              <span className="font-display text-[26px] leading-[1.15] md:text-[32px]">{s.title}</span>
-              <span className="text-base leading-[1.7] text-[#4A4034] md:text-base">
-                <span className="md:hidden">{s.mobile}</span>
-                <span className="hidden md:inline">{s.desktop}</span>
-              </span>
-            </div>
+            <li key={s.title} className="grid gap-3 border-t border-[#DCCDB2] py-8 md:grid-cols-[5fr_7fr] md:gap-16 md:py-10">
+              <span className="font-display text-[26px] leading-[1.15] md:text-[30px]">{s.title}</span>
+              <span className="text-base leading-[1.7] text-[#4A4034]">{s.text}</span>
+            </li>
           ))}
-        </div>
-        <Link href="/services" className={`${link} mt-8 inline-block sm:hidden`}>All services</Link>
+        </ul>
+        <Link href="/services" className={`${link} inline-block sm:hidden`}>All services</Link>
       </section>
 
       {/* Selected work */}
       <section className="mx-6 mt-20 md:mx-[110px] md:mt-40">
-        <div className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-end sm:justify-between md:pb-9">
-          <div className="flex flex-col gap-4">
-            <span className={kicker}>Selected work</span>
-            <h2 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-normal leading-[1.05]">Products I&apos;ve shaped</h2>
-          </div>
+        <div className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-end sm:justify-between md:pb-10">
+          <h2 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-normal leading-[1.05]">Products I&apos;ve shaped</h2>
           <Link href="/work" className={link}>All work</Link>
         </div>
-        {bigPick ? (
-          <div className="grid gap-7 md:grid-cols-[7fr_5fr] md:gap-7">
-            <WorkTile
-              project={bigPick}
-              className="min-h-[360px] bg-[linear-gradient(160deg,#E8D9BE_0%,#B8935A_100%)] md:h-[700px]"
-              textClass="text-charcoal"
-              nameClass="text-5xl md:text-[64px]"
-            />
-            {smallPicks.length > 0 ? (
-              <div className="grid gap-7">
-                {smallPicks.slice(0, 2).map((project, i) => (
-                  <WorkTile
-                    key={project.slug}
-                    project={project}
-                    className={`min-h-[300px] md:h-[336px] ${i === 0 ? "bg-[#2B2116]" : "bg-[linear-gradient(160deg,#EFE6D4,#DCC9A6)]"}`}
-                    textClass={i === 0 ? "text-ivory" : "text-charcoal"}
-                    nameClass="text-[40px]"
-                  />
-                ))}
-              </div>
-            ) : null}
+        {picks.length > 0 ? (
+          <div className="grid gap-16 md:grid-cols-2 md:gap-x-12 md:gap-y-20">
+            {picks.map((project) => (
+              <WorkTile key={project.slug} project={project} />
+            ))}
           </div>
         ) : null}
       </section>
@@ -197,7 +156,6 @@ export default async function HomePage() {
         <section className="mx-6 mt-20 md:mx-[110px] md:mt-40">
           <div className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-end sm:justify-between md:pb-9">
             <div className="flex flex-col gap-4">
-              <span className={kicker}>Insights</span>
               <h2 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-normal leading-[1.05]">Latest writing</h2>
             </div>
             <Link href="/insights" className={link}>All insights</Link>
@@ -211,11 +169,12 @@ export default async function HomePage() {
       ) : null}
 
       {/* Call to action */}
-      <section className="mx-6 mt-20 flex flex-col items-start gap-10 bg-gold px-8 py-16 text-ivory md:mx-[110px] md:mt-40 md:flex-col md:items-start md:gap-5 md:px-[100px] md:py-28">
-        {openToProjects ? <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-ivory/80">Open to new projects</span> : null}
-        <h2 className="font-display text-[clamp(2.75rem,6vw,4.75rem)] font-normal leading-[1.05]">Have an idea worth building?</h2>
-        <p className="hidden max-w-[560px] text-lg leading-[1.6] md:block">Tell me what you&apos;re working on and we can explore whether I can help.</p>
-        <Link href="/contact" className="inline-flex h-14 shrink-0 items-center bg-ivory px-10 text-[15px] font-medium text-charcoal hover:bg-sand md:h-16 md:px-11">
+      <section className="mx-6 mt-20 flex flex-col items-start gap-8 border-t border-[#DCCDB2] pt-16 md:mx-[110px] md:mt-40 md:flex-row md:items-end md:justify-between md:gap-16 md:pt-20">
+        <div className="flex flex-col gap-5">
+          <h2 className="font-display text-[clamp(2.5rem,5.5vw,4.5rem)] font-normal leading-[1.05]">Have an idea worth building?</h2>
+          <p className="hidden max-w-[560px] text-lg leading-[1.6] text-[#4A4034] md:block">Tell me what you&apos;re working on and we can explore whether I can help.</p>
+        </div>
+        <Link href="/contact" className="inline-flex h-14 w-full shrink-0 items-center justify-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep sm:w-auto md:h-16">
           Work With Me
         </Link>
       </section>

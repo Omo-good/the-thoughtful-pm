@@ -90,17 +90,17 @@ export default async function InsightArticlePage({ params }: { params: Params })
         <div className="grid border-b border-[rgba(28,24,19,0.14)] md:grid-cols-[1fr_2fr]">
           <div className="flex flex-col gap-6 border-[rgba(28,24,19,0.14)] py-11 text-sm text-[#4A4034] md:border-r md:pr-10">
             <div>
-              <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Written by</span>
+              <span className="text-sm text-muted">Written by</span>
               <div className="mt-2">{article.author}</div>
             </div>
             <div>
-              <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Published</span>
+              <span className="text-sm text-muted">Published</span>
               <div className="mt-2">
                 <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
               </div>
             </div>
             <div>
-              <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Reading time</span>
+              <span className="text-sm text-muted">Reading time</span>
               <div className="mt-2">
                 <ReadingTime minutes={article.readingTime} />
               </div>
@@ -121,23 +121,23 @@ export default async function InsightArticlePage({ params }: { params: Params })
           <aside className="flex flex-col gap-6 border-t border-[rgba(28,24,19,0.14)] pt-7 md:border-t-0 md:pt-0">
             {article.tags?.length ? (
               <>
-                <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Tags</span>
+                <span className="text-sm text-muted">Tags</span>
                 <ul className="flex flex-wrap gap-2">
                   {article.tags.map((tag) => (
-                    <li key={tag} className="rounded-full border border-[rgba(28,24,19,0.22)] px-3 py-1 text-sm text-muted">
+                    <li key={tag} className="text-sm text-muted">
                       {tag}
                     </li>
                   ))}
                 </ul>
               </>
             ) : null}
-            <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">Share</span>
+            <span className="text-sm text-muted">Share</span>
             <ShareButton title={article.title} path={`/insights/${article.slug}`} />
             <a
               href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(absoluteUrl(`/insights/${article.slug}`))}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-teal px-4 text-sm font-medium text-teal hover:bg-teal hover:text-paper"
+              className="inline-flex min-h-11 items-center text-sm text-gold underline underline-offset-8"
             >
               Share on LinkedIn
             </a>

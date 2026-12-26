@@ -52,7 +52,6 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
       <section className="px-6 pt-16 md:px-[110px] md:pt-[90px]">
-        <span className={kicker}>Work</span>
         <h1 className="mt-6 font-display text-[clamp(2.75rem,7vw,6rem)] font-normal leading-[1.02]">Selected work.</h1>
         <p className="mt-8 max-w-[640px] text-lg leading-[1.7] text-[#4A4034]">
           Each case study shows my role, the platform and where the product stands today.
@@ -100,9 +99,7 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={project.cover} alt="" className="aspect-[16/9] w-full object-cover" />
             ) : (
-              <div className="flex aspect-[16/9] w-full items-end bg-[linear-gradient(120deg,#E8D9BE,#DCC9A6)] p-4 text-[11px] uppercase tracking-[0.2em] text-[#5C5244]">
-                Cover · 2400 × 1350 px
-              </div>
+              <div aria-hidden="true" className="aspect-[16/9] w-full bg-[#E8D9BE]" />
             )}
             <div className="flex flex-1 flex-col gap-3 p-7">
               <span className={kicker}>
@@ -139,11 +136,11 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
         ) : null}
       </section>
 
-      <section className="mx-6 mt-24 flex flex-col gap-8 bg-gold px-8 py-16 text-ivory md:mx-[110px] md:mt-[120px] md:flex-row md:items-center md:justify-between md:px-[90px] md:py-[100px]">
+      <section className="mx-6 mt-24 flex flex-col gap-8 border-t border-[#DCCDB2] pt-16 md:mx-[110px] md:mt-[120px] md:flex-row md:items-center md:justify-between md:px-[90px] md:py-[100px]">
         <h2 className="max-w-[720px] font-display text-[clamp(2.25rem,4.5vw,3.75rem)] font-normal leading-[1.08]">
           Read a case study. Then let&apos;s talk about yours.
         </h2>
-        <Link href="/contact" className="inline-flex h-14 shrink-0 items-center bg-ivory px-10 text-[15px] font-medium text-charcoal hover:bg-sand md:h-[60px]">
+        <Link href="/contact" className="inline-flex h-14 shrink-0 items-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep md:h-[60px]">
           Work With Me
         </Link>
       </section>
