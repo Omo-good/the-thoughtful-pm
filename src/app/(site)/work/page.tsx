@@ -87,14 +87,14 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
             name="q"
             defaultValue={q}
             placeholder="Search projects"
-            className="h-11 w-full border border-[rgba(28,24,19,0.22)] bg-white px-4 text-[15px] text-charcoal placeholder:text-muted"
+            className="h-11 w-full border border-[rgba(28,24,19,0.22)] bg-panel px-4 text-[15px] text-chocolate placeholder:text-muted"
           />
         </form>
       </section>
 
       <section className="mt-10 grid gap-7 px-6 md:mt-12 md:grid-cols-3 md:px-[110px]">
         {pageItems.map((project) => (
-          <Link key={project.slug} href={`/work/${project.slug}`} className="group flex flex-col border border-[rgba(28,24,19,0.14)] bg-white">
+          <Link key={project.slug} href={`/work/${project.slug}`} className="group flex flex-col border border-[rgba(28,24,19,0.14)] bg-panel">
             {project.cover ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={project.cover} alt="" className="aspect-[16/9] w-full object-cover" />

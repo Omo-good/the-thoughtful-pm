@@ -159,7 +159,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                 <label htmlFor="q" className="block font-medium">
                   Search articles
                 </label>
-                <input id="q" name="q" type="search" defaultValue={q} className="mt-2 w-full min-h-11 border border-[rgba(28,24,19,0.22)] bg-white px-4 py-2.5" />
+                <input id="q" name="q" type="search" defaultValue={q} className="mt-2 w-full min-h-11 border border-[rgba(28,24,19,0.22)] bg-panel px-4 py-2.5" />
               </div>
               <button type="submit" className="min-h-11 bg-gold px-6 py-2.5 font-medium text-ivory hover:bg-gold-deep">
                 Apply

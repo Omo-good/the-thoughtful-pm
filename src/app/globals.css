@@ -13,6 +13,7 @@
      so it passes WCAG AA on ivory. Gold is kept for rules and decoration. */
   --color-ivory: #f8f4ec;
   --color-charcoal: #1c1813;
+  --color-chocolate: #2b2119;
   --color-gold: #9a6b2f;
   --color-gold-deep: #7a5219;
   --color-sand: #e8d9be;
@@ -93,7 +94,8 @@
   }
 
   .card {
-    background: var(--color-paper);
+    background: var(--color-panel);
+    color: var(--color-chocolate);
     border: 1px solid color-mix(in srgb, var(--color-gold) 40%, transparent);
     border-radius: 0.5rem;
     transition: border-color 200ms ease, transform 200ms ease;

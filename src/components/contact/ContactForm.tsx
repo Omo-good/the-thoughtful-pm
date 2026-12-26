@@ -44,7 +44,7 @@ interface ContactFormProps {
 }
 
 const inputClass =
-  "mt-2 w-full min-h-12 border border-[rgba(28,24,19,0.22)] bg-white px-4 py-3 text-[15px] text-charcoal placeholder:text-muted focus:border-gold";
+  "mt-2 w-full min-h-12 border border-[rgba(28,24,19,0.22)] bg-panel px-4 py-3 text-[15px] text-chocolate placeholder:text-muted focus:border-gold";
 
 export function ContactForm({ initialService, fallbackEmail }: ContactFormProps) {
   const [values, setValues] = useState<Values>({
