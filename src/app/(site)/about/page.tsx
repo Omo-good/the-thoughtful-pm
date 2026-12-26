@@ -13,7 +13,6 @@ export const metadata: Metadata = buildMetadata({
   path: "/about",
 });
 
-const kicker = "text-[11px] font-medium uppercase tracking-[0.34em] text-gold";
 
 const expertise = [
   {
@@ -61,7 +60,6 @@ export default async function AboutPage() {
         <div className="grid gap-10 md:grid-cols-[5fr_7fr] md:gap-[90px]">
         <AboutPhotos portrait={portrait} second={aboutSecond} />
         <div className="flex flex-col gap-8">
-          <span className={kicker}>About</span>
           <h1 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] font-normal leading-[1.08]">
             I bring clarity to ideas, structure to complexity, and intention to product decisions.
           </h1>
@@ -78,7 +76,6 @@ export default async function AboutPage() {
       <section className="mt-20 px-6 md:mt-[150px] md:px-[110px]">
         <div className="border-t border-[rgba(28,24,19,0.18)] pt-12 md:pt-16">
           <div className="flex flex-col gap-4">
-            <span className={kicker}>Expertise</span>
             <h2 className="font-display text-[clamp(2rem,4vw,3.25rem)] font-normal">Where I add the most value</h2>
           </div>
           <ol className="mt-10 grid gap-x-16 md:grid-cols-2">
@@ -95,9 +92,9 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="mx-6 mt-20 flex flex-col items-start gap-8 bg-gold px-8 py-16 text-ivory md:mx-[110px] md:mt-[150px] md:flex-row md:items-center md:justify-between md:px-[90px] md:py-[110px]">
+      <section className="mx-6 mt-20 flex flex-col items-start gap-8 border-t border-[#DCCDB2] pt-16 md:mx-[110px] md:mt-[150px] md:flex-row md:items-center md:justify-between md:px-[90px] md:py-[110px]">
         <h2 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] font-normal leading-[1.05]">Let&apos;s build something meaningful.</h2>
-        <Link href="/contact" className="inline-flex h-14 shrink-0 items-center bg-ivory px-10 text-[15px] font-medium text-charcoal hover:bg-sand md:h-[60px]">
+        <Link href="/contact" className="inline-flex h-14 shrink-0 items-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep md:h-[60px]">
           Work With Me
         </Link>
       </section>

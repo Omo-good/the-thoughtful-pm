@@ -11,7 +11,6 @@ export const metadata: Metadata = buildMetadata({
   path: "/contact",
 });
 
-const kicker = "text-[11px] font-medium uppercase tracking-[0.34em] text-gold";
 const link = "text-sm text-gold underline underline-offset-8";
 
 export default async function ContactPage() {
@@ -20,7 +19,6 @@ export default async function ContactPage() {
     <main id="main" className="flex-1 bg-ivory text-charcoal">
       <section aria-labelledby="contact-title" className="grid gap-14 px-6 pt-16 md:mx-[110px] md:mt-[90px] md:grid-cols-[5fr_7fr] md:gap-[100px] md:px-0 md:pt-0">
         <div className="flex flex-col gap-8">
-          <span className={kicker}>Contact</span>
           <h1 id="contact-title" className="font-display text-[clamp(2.75rem,6vw,92px)] font-normal leading-[1.04] tracking-[-0.01em]">
             Let&apos;s talk about your product.
           </h1>

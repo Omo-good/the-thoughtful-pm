@@ -38,9 +38,7 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
             <img src={heroSrc} alt={project.hero?.alt ?? ""} className="absolute inset-0 h-full w-full object-cover" />
             <span className="absolute inset-0 bg-gradient-to-t from-[#1C1813]/85 via-[#1C1813]/30 to-transparent" />
           </>
-        ) : (
-          <span className="absolute left-6 top-6 text-[11px] uppercase tracking-[0.2em] text-[#4A4034] md:left-6">Hero image · 2400 × 1350 px minimum</span>
-        )}
+        ) : null}
         <div className={`relative z-10 px-6 pb-16 md:px-[110px] md:pb-24 ${heroSrc ? "text-ivory" : "text-charcoal"}`}>
           <p className="inline-block bg-ivory px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal">
             {project.tag}
@@ -84,14 +82,14 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
 
       {project.problem ? (
         <section id="problem" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={label}>01 · The problem</p>
+          <p className={label}>The problem</p>
           <p className={`${body} mt-8 max-w-[760px]`}>{project.problem}</p>
         </section>
       ) : null}
 
       {userFields.length > 0 ? (
         <section id="users" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={label}>02 · Users and goals</p>
+          <p className={label}>Users and goals</p>
           <dl className="mt-10 grid gap-7 md:grid-cols-3">
             {userFields.map(([text, value]) => (
               <div key={text} className="flex min-h-[260px] flex-col gap-5 bg-[#EFE6D4] p-8 md:p-10">
@@ -107,7 +105,7 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
         <section id="role" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
           <div className={`grid gap-16 ${project.roleImage ? "md:grid-cols-2" : ""}`}>
             <div className="flex flex-col gap-8">
-              <p className={label}>03 · My role</p>
+              <p className={label}>My role</p>
               {project.myRole ? <p className={body}>{project.myRole}</p> : null}
             </div>
             {project.roleImage ? (
@@ -120,7 +118,7 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
 
       {decisions.length > 0 ? (
         <section id="decisions" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={label}>04 · Key decisions</p>
+          <p className={label}>Key decisions</p>
           <ol className="mt-10 grid gap-7 md:grid-cols-3">
             {decisions.map((decision, i) => (
               <li key={`${i}-${decision.title}`} className="flex flex-col gap-4 border-t-2 border-gold pt-8">
@@ -135,14 +133,14 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
 
       {project.challenges ? (
         <section id="lessons" className="mt-24 scroll-mt-24 bg-[#2B2116] px-6 py-24 text-ivory md:mt-36 md:px-[110px] md:py-36">
-          <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#D4A24C]">05 · Challenges and lessons</p>
+          <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#D4A24C]">Challenges and lessons</p>
           <p className={`${display} mt-8 max-w-[1100px] text-[clamp(1.75rem,3.2vw,3rem)] leading-[1.3]`}>{project.challenges}</p>
         </section>
       ) : null}
 
       {project.outcome ? (
         <section id="outcome" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={label}>06 · Outcome</p>
+          <p className={label}>Outcome</p>
           <p className="mt-8 font-display text-[clamp(2.25rem,5vw,4.5rem)] italic leading-[1.1] text-gold-deep">{project.outcome}</p>
         </section>
       ) : null}

@@ -8,7 +8,6 @@ export const metadata: Metadata = buildMetadata({
   path: "/privacy",
 });
 
-const kicker = "text-[11px] font-medium uppercase tracking-[0.34em] text-gold";
 
 const sections: { id: string; title: string; body: React.ReactNode }[] = [
   {
@@ -57,7 +56,6 @@ export default function PrivacyPage() {
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
       <article aria-labelledby="privacy-title" className="px-6 pb-24 pt-16 md:px-[110px] md:pt-[90px]">
-        <span className={kicker}>Legal</span>
         <h1 id="privacy-title" className="mt-6 font-display text-[clamp(2.75rem,6vw,5.5rem)] font-normal leading-[1.04]">
           Privacy policy
         </h1>

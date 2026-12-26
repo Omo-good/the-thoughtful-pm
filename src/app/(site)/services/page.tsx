@@ -15,7 +15,6 @@ export const metadata: Metadata = buildMetadata({
   path: "/services",
 });
 
-const kicker = "text-[11px] font-medium uppercase tracking-[0.34em] text-gold";
 
 export default async function ServicesPage() {
   const services = await getServices();
@@ -36,7 +35,6 @@ export default async function ServicesPage() {
       <JsonLd data={serviceJsonLd} />
 
       <section aria-labelledby="services-title" className="px-6 pt-16 md:px-[110px] md:pt-[90px]">
-        <span className={kicker}>Services</span>
         <h1 id="services-title" className="mt-6 font-display text-[clamp(2.75rem,7vw,6.5rem)] font-normal leading-[1.04] tracking-[-0.01em]">
           How we can work together.
         </h1>
@@ -47,13 +45,12 @@ export default async function ServicesPage() {
 
       <section className="mt-16 px-6 md:mt-[110px] md:px-[110px]">
         <ol className="border-t border-[rgba(28,24,19,0.18)]">
-          {services.map((service, index) => (
+          {services.map((service) => (
             <li
               key={service.slug}
               className="grid gap-6 border-b border-[rgba(28,24,19,0.18)] py-10 md:grid-cols-[4fr_8fr] md:gap-20 md:py-16"
             >
               <div className="flex flex-col gap-4">
-                <span className={kicker}>{String(index + 1).padStart(2, "0")}</span>
                 <h2 className="font-display text-[30px] leading-[1.12] md:text-[48px] md:leading-[1.08]">{service.name}</h2>
               </div>
               <div className="flex flex-col gap-6 md:gap-7">
@@ -76,11 +73,11 @@ export default async function ServicesPage() {
         </ol>
       </section>
 
-      <section className="mx-6 mt-24 flex flex-col gap-8 bg-gold px-8 py-16 text-ivory md:mx-[110px] md:mt-[150px] md:flex-row md:items-center md:justify-between md:gap-15 md:px-[90px] md:py-[110px]">
+      <section className="mx-6 mt-24 flex flex-col gap-8 border-t border-[#DCCDB2] pt-16 md:mx-[110px] md:mt-[150px] md:flex-row md:items-center md:justify-between md:gap-15 md:px-[90px] md:py-[110px]">
         <h2 className="max-w-[760px] font-display text-[clamp(2.5rem,5vw,4rem)] font-normal leading-[1.05]">Not sure which service fits?</h2>
         <Link
           href="/contact"
-          className="inline-flex h-14 shrink-0 items-center bg-ivory px-10 text-[15px] font-medium text-charcoal hover:bg-sand md:h-[60px]"
+          className="inline-flex h-14 shrink-0 items-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep md:h-[60px]"
         >
           Start a Conversation
         </Link>

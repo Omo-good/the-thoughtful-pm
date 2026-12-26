@@ -129,8 +129,8 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                 <Link
                   href={buildHref({ q })}
                   aria-current={!requestedCategory ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-full border px-5 ${
-                    !requestedCategory ? "border-charcoal bg-charcoal text-ivory" : "border-[rgba(28,24,19,0.22)] hover:border-gold"
+                  className={`inline-flex min-h-11 items-center px-0 ${
+                    !requestedCategory ? "text-gold underline underline-offset-8" : "text-charcoal hover:text-gold"
                   }`}
                 >
                   All
@@ -142,8 +142,8 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                       key={category.slug}
                       href={buildHref({ q, category: category.slug })}
                       aria-current={active ? "page" : undefined}
-                      className={`inline-flex min-h-11 items-center rounded-full border px-5 ${
-                        active ? "border-charcoal bg-charcoal text-ivory" : "border-[rgba(28,24,19,0.22)] hover:border-gold"
+                      className={`inline-flex min-h-11 items-center px-0 ${
+                        active ? "text-gold underline underline-offset-8" : "text-charcoal hover:text-gold"
                       }`}
                     >
                       {category.label}
@@ -194,7 +194,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                           <Image src={article.featuredImage} alt="" fill sizes="(min-width: 768px) 400px, 100vw" className="object-cover" style={{ objectPosition: article.featuredImageFocus }} />
                         ) : null}
                       </Link>
-                      <div className="flex items-center justify-between gap-4 text-[11px] font-medium uppercase tracking-[0.3em] text-gold">
+                      <div className="flex items-center justify-between gap-4 text-sm text-muted">
                         <span>{insightCategoryName(article)}</span>
                         <span className="text-muted normal-case tracking-normal font-light">
                           <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time> · {article.readingTime} min read

@@ -13,7 +13,7 @@ export function ArticleCard({
   as?: "h2" | "h3";
 }) {
   return (
-    <article className="card flex h-full flex-col gap-4 overflow-hidden p-0">
+    <article className="card flex h-full flex-col gap-4 overflow-hidden rounded-none p-0">
       {article.featuredImage ? (
         <Link
           href={`/insights/${article.slug}`}
@@ -30,7 +30,9 @@ export function ArticleCard({
             style={{ objectPosition: article.featuredImageFocus }}
           />
         </Link>
-      ) : null}
+      ) : (
+        <div aria-hidden="true" className="aspect-[16/9] w-full bg-sand" />
+      )}
       <div className="flex flex-1 flex-col gap-4 p-7">
         <p className="eyebrow">{insightCategoryName(article)}</p>
         <Heading className="text-2xl">
