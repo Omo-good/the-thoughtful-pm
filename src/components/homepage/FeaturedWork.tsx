@@ -38,7 +38,7 @@ function FeatureCard({ project, tone, className }: { project: Project; tone: Ton
         // eslint-disable-next-line @next/next/no-img-element
         <img src={project.cover} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
       ) : null}
-      {hasImage ? <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(43,33,25,0.85),rgba(43,33,25,0.1))]" /> : null}
+      {hasImage ? <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(43,33,25,0.6),rgba(43,33,25,0))]" /> : null}
       <div className="relative mt-auto flex flex-col gap-3 p-8 md:p-10">
         <span className={`text-[11px] uppercase tracking-[0.3em] ${label}`}>{project.tag}</span>
         <span className="font-display text-[clamp(2.25rem,3.4vw,3.25rem)] leading-[1.05]">{project.name}</span>
