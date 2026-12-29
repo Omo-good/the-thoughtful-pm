@@ -5,10 +5,10 @@ import { siteConfig } from "@/data/site-config";
 import { getHomeFlags, getPortraits, getProjects } from "@/lib/back-office";
 import { getInsightList } from "@/lib/insights-source";
 import { ArticleCard } from "@/components/insights/ArticleCard";
+import { FeaturedWork } from "@/components/homepage/FeaturedWork";
 
 // Back-office switches and new articles appear within five minutes, without a redeploy.
 export const revalidate = 300;
-import type { Project } from "@/data/projects";
 
 export const metadata: Metadata = buildMetadata({
   title: "The Thoughtful PM | Goodness — Product Manager & Consultant",
@@ -33,25 +33,6 @@ const services = [
 ];
 
 const link = "text-sm text-gold underline underline-offset-8";
-
-function WorkTile({ project }: { project: Project }) {
-  return (
-    <Link href={`/work/${project.slug}`} className="group flex flex-col gap-5">
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-sand">
-        {project.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={project.cover} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
-        ) : null}
-      </div>
-      <div className="flex flex-col gap-2">
-        <span className="text-[11px] uppercase tracking-[0.3em] text-gold">{project.tag}</span>
-        <span className="font-display text-[32px] leading-[1.1] text-charcoal">{project.name}</span>
-        <span className="max-w-[520px] text-[15px] leading-[1.6] text-[#4A4034]">{project.tagline}</span>
-        <span className="mt-1 text-sm text-gold underline underline-offset-[6px]">Read the case study</span>
-      </div>
-    </Link>
-  );
-}
 
 export default async function HomePage() {
   const { home: portrait } = await getPortraits();
@@ -142,13 +123,7 @@ export default async function HomePage() {
           <h2 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-normal leading-[1.05]">Products I&apos;ve shaped</h2>
           <Link href="/work" className={link}>All work</Link>
         </div>
-        {picks.length > 0 ? (
-          <div className="grid gap-16 md:grid-cols-2 md:gap-x-12 md:gap-y-20">
-            {picks.map((project) => (
-              <WorkTile key={project.slug} project={project} />
-            ))}
-          </div>
-        ) : null}
+        <FeaturedWork picks={picks} />
       </section>
 
       {/* Latest insights: hidden when switched off in the back office, or when nothing is published */}
