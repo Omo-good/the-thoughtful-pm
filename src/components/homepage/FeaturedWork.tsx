@@ -28,12 +28,16 @@ const toneClass: Record<Tone, string> = {
   light: "bg-sand text-charcoal",
 };
 
+function hasImageTone(tone: Tone, project: Project) {
+  return Boolean(project.cover) || tone === "dark" || tone === "image";
+}
+
 function FeatureCard({ project, tone, className }: { project: Project; tone: Tone; className: string }) {
-  const muted = tone === "light" ? "text-[#4A4034]" : "text-ivory/80";
-  const label = tone === "light" ? "text-[#6B5E50]" : "text-[#D9C9A8]";
-  const hasImage = tone === "image" && Boolean(project.cover);
+  const muted = hasImageTone(tone, project) ? "text-ivory/80" : "text-[#4A4034]";
+  const label = hasImageTone(tone, project) ? "text-[#D9C9A8]" : "text-[#6B5E50]";
+  const hasImage = Boolean(project.cover);
   return (
-    <Link href={`/work/${project.slug}`} className={`group relative flex overflow-hidden ${toneClass[tone]} ${className}`}>
+    <Link href={`/work/${project.slug}`} className={`group relative flex overflow-hidden ${hasImage ? "bg-[#2B2119] text-ivory" : toneClass[tone]} ${className}`}>
       {hasImage ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={project.cover} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
