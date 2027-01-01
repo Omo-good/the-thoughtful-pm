@@ -6,7 +6,7 @@ import type { Project } from "@/data/projects";
 
 export const metadata: Metadata = buildMetadata({
   title: "Work",
-  description: "Product case studies by Goodness: Everwoven, PrayFirst and Giftwyz.",
+  description: "Product case studies by Goodness, including GbejaQR, Data2Cash and Everwoven.",
   path: "/work",
 });
 
@@ -52,9 +52,12 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
       <section className="px-6 pt-16 md:px-[110px] md:pt-[90px]">
-        <h1 className="mt-6 font-display text-[clamp(2.75rem,7vw,6rem)] font-normal leading-[1.02]">Selected work.</h1>
+        <h1 className="mt-6 font-display text-[clamp(2.75rem,7vw,6rem)] font-normal leading-[1.02]">Selected work</h1>
         <p className="mt-8 max-w-[640px] text-lg leading-[1.7] text-[#4A4034]">
-          Each case study shows my role, the platform and where the product stands today.
+          Products shaped through thoughtful discovery, strategic decisions and purposeful execution.
+        </p>
+        <p className="mt-4 max-w-[640px] text-base leading-[1.7] text-[#4A4034]">
+          Every product starts with a problem worth understanding. Here&apos;s a selection of the products I&apos;ve helped bring to life.
         </p>
       </section>
 
@@ -103,11 +106,11 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
             )}
             <div className="flex flex-1 flex-col gap-3 p-7">
               <span className={kicker}>
-                {project.tag} · {project.role}
+                {project.tag}, {project.role}
               </span>
               <span className="font-display text-[34px] leading-none">{project.name}</span>
               <span className="text-[15px] leading-[1.6] text-[#4A4034]">{project.tagline}</span>
-              <span className="mt-auto pt-4 text-sm text-gold underline underline-offset-8">Read the case study →</span>
+              <span className="mt-auto pt-4 text-sm text-gold underline underline-offset-8">Read the case study</span>
             </div>
           </Link>
         ))}
@@ -136,14 +139,6 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
         ) : null}
       </section>
 
-      <section className="mx-6 mt-24 flex flex-col gap-8 border-t border-[#DCCDB2] pt-16 md:mx-[110px] md:mt-[120px] md:flex-row md:items-center md:justify-between md:px-[90px] md:py-[100px]">
-        <h2 className="max-w-[720px] font-display text-[clamp(2.25rem,4.5vw,3.75rem)] font-normal leading-[1.08]">
-          Read a case study. Then let&apos;s talk about yours.
-        </h2>
-        <Link href="/contact" className="inline-flex h-14 shrink-0 items-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep md:h-[60px]">
-          Work With Me
-        </Link>
-      </section>
     </main>
   );
 }
