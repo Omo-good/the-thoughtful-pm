@@ -13,36 +13,34 @@ const footerLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-[rgba(28,24,19,0.36)] bg-ivory">
-      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-5 py-14 sm:px-8 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="font-display text-3xl text-charcoal">{siteConfig.brandName}</p>
-          <p className="mt-3 max-w-md text-muted">{siteConfig.tagline}</p>
-          {siteConfig.email ? (
-            <p className="mt-2">
-              <a href={`mailto:${siteConfig.email}`} className="text-charcoal hover:underline">
-                {siteConfig.email}
-              </a>
-            </p>
-          ) : null}
+    <footer className="mt-24 border-t border-[rgba(28,24,19,0.36)] bg-ivory text-[14px] text-charcoal">
+      <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="font-display text-[20px] leading-[1.2] md:text-[22px]">{siteConfig.brandName}</p>
+            <p className="mt-2">Building products with curiosity, clarity &amp; care.</p>
+            {siteConfig.email ? (
+              <p className="mt-2">
+                <a href={`mailto:${siteConfig.email}`} className="text-charcoal hover:underline">
+                  {siteConfig.email}
+                </a>
+              </p>
+            ) : null}
+          </div>
+          <nav aria-label="Footer" className="order-3 mt-5 flex flex-wrap gap-x-4 gap-y-3 md:order-none md:mt-0 md:gap-x-9">
+            {footerLinks.map((item) => (
+              <Link key={item.href} href={item.href} className="text-charcoal hover:underline">
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="order-2 mt-5 text-gold-deep md:order-none md:mt-0">
+            <SocialLinks className="gap-5" />
+          </div>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-3">
-          {footerLinks.map((item) => (
-            <Link key={item.href} href={item.href} className="text-charcoal hover:text-teal">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="flex flex-col gap-3">
-          <SocialLinks />
-        </div>
-      </div>
-      <div className="border-t border-[rgba(28,24,19,0.18)]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-sm text-muted sm:px-8">
-          <p>
-            © <CopyrightYear /> {siteConfig.professionalName}. All rights reserved.
-          </p>
-        </div>
+        <p className="mt-4 pb-6 text-[12px] md:mt-8 md:text-[13px]">
+          © <CopyrightYear /> {siteConfig.professionalName}. All rights reserved.
+        </p>
       </div>
     </footer>
   );
