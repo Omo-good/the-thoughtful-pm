@@ -34,19 +34,19 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
       <section className="grid gap-5 px-6 pb-12 pt-16 md:grid-cols-[minmax(0,1fr)_380px] md:gap-12 md:px-[110px] md:pb-14 md:pt-[88px]">
         <h1 className="font-display text-[52px] font-normal leading-none md:text-[88px]">Selected work</h1>
 
-        <details className="group md:col-start-2 md:row-start-1 md:justify-self-end">
+        <details className="group md:hidden">
           <summary aria-label="Search projects" className="flex cursor-pointer list-none justify-end [&::-webkit-details-marker]:hidden">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.5-3.5" />
             </svg>
           </summary>
-          <form action="/work" role="search" className="mt-4 flex w-full md:w-[380px]">
-            <label className="sr-only" htmlFor="work-search">
+          <form action="/work" role="search" className="mt-4 flex w-full">
+            <label className="sr-only" htmlFor="work-search-mobile">
               Search projects
             </label>
             <input
-              id="work-search"
+              id="work-search-mobile"
               name="q"
               defaultValue={q}
               placeholder="Search projects"
@@ -54,6 +54,27 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
             />
           </form>
         </details>
+
+        <form action="/work" role="search" className="hidden md:col-start-2 md:row-start-1 md:flex md:w-[380px] md:justify-self-end">
+          <label className="sr-only" htmlFor="work-search">
+            Search projects
+          </label>
+          <div className="flex h-11 w-full items-center gap-3 border border-[rgba(28,24,19,0.36)] bg-ivory px-4">
+            <input
+              id="work-search"
+              name="q"
+              defaultValue={q}
+              placeholder="Search projects"
+              className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-charcoal placeholder:text-[#4A4034] focus:outline-none"
+            />
+            <button type="submit" aria-label="Search" className="flex text-charcoal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+            </button>
+          </div>
+        </form>
 
         <div className="md:col-start-1 md:row-start-2">
           <p className="text-[16px] leading-[1.6] md:text-[19px] md:max-w-[560px]">
