@@ -17,9 +17,9 @@ export const siteConfig = {
   description:
     "Meet Goodness Omojengbesi, The Thoughtful PM. Explore Product Management insights, product case studies and consulting services for founders, startups and growing businesses.",
   siteUrl: (envValue(process.env.NEXT_PUBLIC_SITE_URL) ?? "https://the-thoughtful-pm.vercel.app").replace(/\/$/, ""),
-  email: envValue(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
-  linkedinUrl: envValue(process.env.NEXT_PUBLIC_LINKEDIN_URL),
-  instagramUrl: envValue(process.env.NEXT_PUBLIC_INSTAGRAM_URL),
+  email: envValue(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? "thethoughtfulpm@gmail.com",
+  linkedinUrl: envValue(process.env.NEXT_PUBLIC_LINKEDIN_URL) ?? "https://www.linkedin.com/in/goodness-omojengbesi-040a61210/",
+  instagramUrl: envValue(process.env.NEXT_PUBLIC_INSTAGRAM_URL) ?? "https://www.instagram.com/gudness_td",
   locale: "en",
   /** Server-only. Never imported by client components. */
   pricing: {
