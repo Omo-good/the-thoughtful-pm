@@ -14,6 +14,13 @@ export const metadata: Metadata = buildMetadata({
 });
 
 
+const principles = [
+  { title: "Curiosity", description: "Asking thoughtful questions and challenging assumptions before jumping to solutions." },
+  { title: "Clarity", description: "Making complex problems easier to understand and act on." },
+  { title: "People", description: "Keeping users, teams and business needs at the centre of product decisions." },
+  { title: "Outcomes", description: "Focusing on meaningful progress and solving the right problems." },
+];
+
 const expertise = [
   {
     title: "Product Strategy & Direction",
@@ -21,11 +28,11 @@ const expertise = [
   },
   {
     title: "Product Discovery & Research",
-    description: "Understanding users, identifying problems and evaluating opportunities.",
+    description: "Understanding users, identifying problems and exploring opportunities.",
   },
   {
     title: "MVP Definition & Planning",
-    description: "Defining product scope, release priorities and what to build first.",
+    description: "Defining product scope, priorities and what to build first.",
   },
   {
     title: "Product Requirements & Documentation",
@@ -69,26 +76,36 @@ export default async function AboutPage() {
           <p className="text-lg leading-[1.75] text-[#4A4034] md:text-xl">
             My approach combines product strategy, discovery and execution. I work to understand business goals and user needs, explore opportunities, define product direction, and translate decisions into clear requirements and actionable plans. Whether shaping an idea, defining an MVP or helping a team move a product forward, I focus on bringing clarity to the process and helping teams build with purpose.
           </p>
+          <p className="text-sm uppercase tracking-[0.2em] text-[#4A4034]">Founder · Product Manager · The Thoughtful PM</p>
         </div>
         </div>
       </section>
 
       <section className="mt-20 px-6 md:mt-[150px] md:px-[110px]">
         <div className="border-t border-[rgba(28,24,19,0.18)] pt-12 md:pt-16">
-          <div className="flex flex-col gap-4">
-            <h2 className="font-display text-[clamp(2rem,4vw,3.25rem)] font-normal">Where I add the most value</h2>
-          </div>
-          <ol className="mt-10 grid gap-x-16 md:grid-cols-2">
-            {expertise.map((item, index) => (
-              <li key={item.title} className="flex items-baseline gap-6 border-b border-[rgba(28,24,19,0.14)] py-5">
-                <span className="w-7 font-display text-base text-gold">{String(index + 1).padStart(2, "0")}</span>
-                <span className="flex flex-col gap-2">
-                  <span className="text-lg">{item.title}</span>
-                  <span className="text-base leading-[1.6] text-[#4A4034]">{item.description}</span>
-                </span>
+          <h2 className="font-display text-[clamp(2rem,4vw,3.25rem)] font-normal">How I think about product management</h2>
+          <ul className="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-2">
+            {principles.map((item) => (
+              <li key={item.title} className="flex flex-col gap-2 border-b border-[rgba(28,24,19,0.14)] pb-8">
+                <span className="font-display text-2xl">{item.title}</span>
+                <span className="text-base leading-[1.6] text-[#4A4034]">{item.description}</span>
               </li>
             ))}
-          </ol>
+          </ul>
+        </div>
+      </section>
+
+      <section className="mt-20 px-6 md:mt-[150px] md:px-[110px]">
+        <div className="border-t border-[rgba(28,24,19,0.18)] pt-12 md:pt-16">
+          <h2 className="font-display text-[clamp(2rem,4vw,3.25rem)] font-normal">Where I add value</h2>
+          <ul className="mt-10 grid gap-x-16 md:grid-cols-2">
+            {expertise.map((item) => (
+              <li key={item.title} className="flex flex-col gap-2 border-b border-[rgba(28,24,19,0.14)] py-5">
+                <span className="text-lg">{item.title}</span>
+                <span className="text-base leading-[1.6] text-[#4A4034]">{item.description}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
