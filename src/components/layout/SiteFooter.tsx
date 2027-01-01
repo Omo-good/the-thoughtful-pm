@@ -27,11 +27,6 @@ export function SiteFooter() {
           ))}
         </nav>
         <div className="flex flex-col gap-3">
-          {siteConfig.email ? (
-            <a href={`mailto:${siteConfig.email}`} className="text-teal hover:underline">
-              {siteConfig.email}
-            </a>
-          ) : null}
           <SocialLinks />
         </div>
       </div>

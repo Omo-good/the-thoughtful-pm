@@ -13,7 +13,7 @@ export function ArticleCard({
   as?: "h2" | "h3";
 }) {
   return (
-    <article className="card flex h-full flex-col gap-4 overflow-hidden rounded-none p-0">
+    <article className="flex h-full flex-col overflow-hidden border border-[rgba(28,24,19,0.36)] bg-ivory text-charcoal">
       {article.featuredImage ? (
         <Link
           href={`/insights/${article.slug}`}
@@ -31,19 +31,19 @@ export function ArticleCard({
           />
         </Link>
       ) : (
-        <div aria-hidden="true" className="aspect-[16/9] w-full bg-sand" />
+        <div aria-hidden="true" className="aspect-[16/9] w-full bg-[#F8F4EC]" />
       )}
       <div className="flex flex-1 flex-col gap-4 p-7">
-        <p className="eyebrow">{insightCategoryName(article)}</p>
-        <Heading className="text-2xl">
+        <p className="text-sm text-[#4A4034]">{insightCategoryName(article)}</p>
+        <Heading className="font-display text-[30px] font-normal leading-[1.15]">
           <Link href={`/insights/${article.slug}`} className="hover:text-teal">
             {article.title}
           </Link>
         </Heading>
         {article.excerpt ? (
-          <p className="text-charcoal/85">{article.excerpt}</p>
+          <p className="text-[15px] leading-[1.65] text-[#4A4034]">{article.excerpt}</p>
         ) : null}
-        <p className="mt-auto text-sm text-muted">
+        <p className="mt-auto text-sm text-[#4A4034]">
           <time dateTime={article.publishedAt}>
             {formatDate(article.publishedAt)}
           </time>
