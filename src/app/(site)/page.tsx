@@ -82,12 +82,12 @@ export default async function HomePage() {
 
       {/* Intro */}
       <section className="mx-6 mt-20 grid gap-8 border-t border-[rgba(28,24,19,0.18)] pt-16 md:mx-[110px] md:mt-32 md:grid-cols-[4fr_6fr_2fr] md:gap-16 md:pt-20">
-        <h2 className="font-display text-[clamp(2.25rem,4vw,3.25rem)] font-normal leading-[1.08]">Products are built by people, for people.</h2>
-        <div className="flex flex-col gap-6">
-          <p className="font-display text-2xl leading-[1.45] md:text-[26px]">
+        <h2 className="font-display text-[34px] font-normal leading-[1.12] md:text-[44px] md:leading-[1.1]">Products are built by people, for people.</h2>
+        <div className="flex flex-col gap-4 md:gap-5">
+          <p className="text-base leading-[1.7] text-charcoal md:text-[18px] md:leading-[1.75]">
             I believe good Product Management starts with understanding people and the problems they face. It means asking the right questions, challenging assumptions, making informed decisions and working with teams to turn meaningful problems into products that deliver value.
           </p>
-          <p className="text-base leading-[1.75] text-[#4A4034] md:text-lg">
+          <p className="text-base leading-[1.7] text-charcoal md:text-[18px] md:leading-[1.75]">
             At The Thoughtful PM, I bring structure, curiosity and strategic thinking to every stage of product development.
           </p>
         </div>
