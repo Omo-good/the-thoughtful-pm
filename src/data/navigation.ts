@@ -6,8 +6,8 @@ export interface NavItem {
 export const primaryNavigation: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Services", href: "/services" },
   { label: "Work", href: "/work" },
+  { label: "Services", href: "/services" },
   { label: "Insights", href: "/insights" },
 ];
 

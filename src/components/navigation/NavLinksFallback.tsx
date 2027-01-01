@@ -8,7 +8,7 @@ export function NavLinksFallback() {
       <ul className="flex items-center gap-8">
         {primaryNavigation.map((item) => (
           <li key={item.href}>
-            <Link href={item.href} className="py-2 text-[0.95rem] text-charcoal transition-colors hover:text-teal">
+            <Link href={item.href} className="py-2 text-[0.95rem] text-ivory transition-colors hover:text-gold">
               {item.label}
             </Link>
           </li>

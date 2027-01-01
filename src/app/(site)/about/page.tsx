@@ -56,7 +56,7 @@ const personJsonLd = {
 };
 
 /** A list row: a rule above each item, and the list closes with a rule below. */
-const listClass = "mt-8 grid border-b border-[rgba(28,24,19,0.36)] md:mt-0 md:gap-x-10";
+const listClass = "mt-8 grid border-b border-[rgba(28,24,19,0.6)] md:mt-0 md:gap-x-10";
 
 export default async function AboutPage() {
   const { about: portrait, aboutSecond } = await getPortraits();
@@ -88,7 +88,7 @@ export default async function AboutPage() {
         </h2>
         <ul className={`${listClass} md:grid-cols-2`}>
           {principles.map((item) => (
-            <li key={item.title} className="border-t border-[rgba(28,24,19,0.36)] py-5 md:py-7">
+            <li key={item.title} className="border-t border-[rgba(28,24,19,0.6)] py-7 md:py-9">
               <span className="block font-display text-[22px] leading-[1.2] md:mb-2.5 md:text-[28px]">{item.title}</span>
               <span className="block text-[15px] leading-[1.65] text-charcoal md:text-[16px] md:leading-[1.7]">{item.description}</span>
             </li>
@@ -103,7 +103,7 @@ export default async function AboutPage() {
         </h2>
         <ul className={`${listClass} md:grid-cols-3`}>
           {expertise.map((item) => (
-            <li key={item.title} className="border-t border-[rgba(28,24,19,0.36)] py-5 md:py-7">
+            <li key={item.title} className="border-t border-[rgba(28,24,19,0.6)] py-7 md:py-9">
               <span className="block font-display text-[22px] leading-[1.2] md:mb-2.5 md:text-[28px]">{item.title}</span>
               <span className="block text-[15px] leading-[1.65] text-charcoal md:text-[16px] md:leading-[1.7]">{item.description}</span>
             </li>

@@ -34,7 +34,7 @@ export function MobileNavigation() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpenedOn(open ? null : pathname)}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-charcoal hover:text-teal"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ivory hover:text-gold"
       >
         {open ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
         <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
@@ -42,7 +42,7 @@ export function MobileNavigation() {
       <div
         id={panelId}
         hidden={!open}
-        className="fixed inset-x-0 bottom-0 top-[77px] z-40 overflow-y-auto bg-ivory px-5 pb-10 pt-6"
+        className="fixed inset-x-0 bottom-0 top-[77px] z-40 overflow-y-auto bg-charcoal px-5 pb-10 pt-6"
       >
         <nav aria-label="Mobile primary">
           <ul className="flex flex-col divide-y divide-gold/40">
@@ -52,7 +52,7 @@ export function MobileNavigation() {
                   href={item.href}
                   onClick={close}
                   aria-current={pathname === item.href ? "page" : undefined}
-                  className="block py-4 font-display text-3xl text-charcoal"
+                  className="block py-4 font-display text-3xl text-ivory"
                 >
                   {item.label}
                 </Link>

@@ -21,8 +21,8 @@ export function DesktopNavigation() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative py-2 text-[0.95rem] transition-colors hover:text-teal ${
-                  active ? "text-teal after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-gold" : "text-charcoal"
+                className={`relative py-2 text-[0.95rem] transition-colors hover:text-gold ${
+                  active ? "text-ivory after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-gold" : "text-ivory"
                 }`}
               >
                 {item.label}
