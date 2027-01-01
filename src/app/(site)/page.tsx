@@ -110,7 +110,10 @@ export default async function HomePage() {
           {services.map((s) => (
             <li key={s.title} className="grid gap-3 border-t border-[#DCCDB2] py-8 md:grid-cols-[5fr_7fr] md:gap-16 md:py-10">
               <span className="font-display text-[26px] leading-[1.15] md:text-[30px]">{s.title}</span>
-              <span className="text-base leading-[1.7] text-[#4A4034]">{s.text}</span>
+              <span className="flex flex-col items-start gap-5 text-base leading-[1.7] text-[#4A4034]">
+                {s.text}
+                <Link href="/services" className={link}>Explore service</Link>
+              </span>
             </li>
           ))}
         </ul>
