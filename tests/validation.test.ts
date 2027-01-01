@@ -34,7 +34,6 @@ test("required fields are reported individually", () => {
     assert.ok(result.errors.fullName);
     assert.ok(result.errors.email);
     assert.ok(result.errors.serviceRequired);
-    assert.ok(result.errors.projectDescription);
     assert.ok(result.errors.privacyConsent);
   }
 });

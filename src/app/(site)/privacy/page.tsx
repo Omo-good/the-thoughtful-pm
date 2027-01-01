@@ -8,50 +8,11 @@ export const metadata: Metadata = buildMetadata({
   path: "/privacy",
 });
 
+const label = "text-[11px] font-medium uppercase tracking-[0.3em] text-gold";
+const body = "mt-4 text-[17px] leading-[1.8] text-[#4A4034]";
 
-const sections: { id: string; title: string; body: React.ReactNode }[] = [
-  {
-    id: "p-collect",
-    title: "What the contact form collects",
-    body: "The contact form asks for your name, email address, company or startup name, what you are building, what kind of help you need and an additional message. Company and what you are building are optional. You must tick a box confirming you have read this policy before an enquiry can be sent.",
-  },
-  {
-    id: "p-why",
-    title: "Why it is collected",
-    body: "Your details are used only to understand your enquiry and respond to it.",
-  },
-  {
-    id: "p-process",
-    title: "How enquiries are processed",
-    body: "Enquiries are sent to a third-party form service that forwards them to the site owner by email. The form service processes the submission on the site owner's behalf. Email is the primary contact method if the form is unavailable.",
-  },
-  {
-    id: "p-cookies",
-    title: "Cookies and analytics",
-    body: "This site does not currently use analytics or non-essential tracking. If that changes, this policy will be updated and any tracking will respect applicable consent requirements first.",
-  },
-  {
-    id: "p-rights",
-    title: "Your choices and contact",
-    body: (
-      <>
-        You can ask what information I hold about you, ask for it to be corrected or deleted, or withdraw consent.{" "}
-        {siteConfig.email ? (
-          <>
-            Write to{" "}
-            <a href={`mailto:${siteConfig.email}`} className="text-gold underline underline-offset-4">
-              {siteConfig.email}
-            </a>
-            .
-          </>
-        ) : (
-          "Use the contact form to get in touch."
-        )}
-      </>
-    ),
-  },
-];
-
+// Wording from the approved Privacy board. Facts confirmed on the live page are filled in;
+// anything still marked [to confirm] needs an answer before the policy goes live.
 export default function PrivacyPage() {
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
@@ -59,17 +20,75 @@ export default function PrivacyPage() {
         <h1 id="privacy-title" className="mt-6 font-display text-[clamp(2.75rem,6vw,5.5rem)] font-normal leading-[1.04]">
           Privacy policy
         </h1>
-        <p className="mt-6 text-sm text-[#5C5244]">Last updated: 26 November 2026</p>
+        <p className="mt-8 max-w-[640px] text-lg leading-[1.7] text-[#4A4034]">
+          Your privacy matters. This page explains how The Thoughtful PM collects, uses and protects information you share when you visit this website or contact me.
+        </p>
+        <p className="mt-4 text-sm text-[#5C5244]">Last updated 26 November 2026</p>
 
         <div className="mt-14 max-w-[760px] border-t border-[rgba(28,24,19,0.18)]">
-          {sections.map((section) => (
-            <section key={section.id} aria-labelledby={section.id} className="border-b border-[rgba(28,24,19,0.14)] py-10">
-              <h2 id={section.id} className="font-display text-[28px] font-normal leading-tight">
-                {section.title}
-              </h2>
-              <p className="mt-4 text-[17px] leading-[1.8] text-[#4A4034]">{section.body}</p>
-            </section>
-          ))}
+          <section className="border-b border-[rgba(28,24,19,0.14)] py-10">
+            <p className={label}>Information I collect</p>
+            <p className={body}>
+              I collect information you give me directly, such as your name, email address, company name and the details you share through the contact form or an enquiry.
+            </p>
+            <p className={body}>[to confirm: any other information collected automatically, such as pages visited]</p>
+          </section>
+
+          <section className="border-b border-[rgba(28,24,19,0.14)] py-10">
+            <p className={label}>How I use your information</p>
+            <p className={body}>
+              I use your information to respond to your enquiries, provide the services you request and improve your experience on the website.
+            </p>
+            <p className={body}>[to confirm: whether I send updates or newsletters, and how consent is recorded]</p>
+          </section>
+
+          <section className="border-b border-[rgba(28,24,19,0.14)] py-10">
+            <p className={label}>Cookies and analytics</p>
+            <p className={body}>This website does not currently use analytics or non-essential tracking. If that changes, this policy will be updated first.</p>
+            <p className={body}>You can choose to disable cookies in your browser settings.</p>
+          </section>
+
+          <section className="border-b border-[rgba(28,24,19,0.14)] py-10">
+            <p className={label}>Sharing your information</p>
+            <p className={body}>
+              Enquiries are sent through a third-party form service, which forwards them to me by email. [to confirm: the name of the form service]
+            </p>
+            <p className={body}>I do not sell your personal information.</p>
+          </section>
+
+          <section className="border-b border-[rgba(28,24,19,0.14)] py-10">
+            <p className={label}>Data security and retention</p>
+            <p className={body}>I take reasonable steps to keep your information secure. [to confirm: security measures in place]</p>
+            <p className={body}>[to confirm: how long enquiries are kept]</p>
+          </section>
+
+          <section className="border-b border-[rgba(28,24,19,0.14)] py-10">
+            <p className={label}>Your rights</p>
+            <p className={body}>You can ask to access, update or delete your personal information by contacting me.</p>
+            <p className={body}>[to confirm: response time, and any rights that apply based on your location]</p>
+          </section>
+
+          <section className="border-b border-[rgba(28,24,19,0.14)] py-10">
+            <p className={label}>Third-party links</p>
+            <p className={body}>
+              This website may link to third-party websites, such as LinkedIn. I am not responsible for the privacy practices or content of those websites.
+            </p>
+          </section>
+
+          <section className="py-10">
+            <p className={label}>Questions about this policy?</p>
+            <p className={body}>
+              If you have any questions about this Privacy Policy or how your information is handled, contact me at{" "}
+              {siteConfig.email ? (
+                <a href={`mailto:${siteConfig.email}`} className="text-gold underline underline-offset-4">
+                  {siteConfig.email}
+                </a>
+              ) : (
+                "the contact form"
+              )}
+              .
+            </p>
+          </section>
         </div>
       </article>
     </main>

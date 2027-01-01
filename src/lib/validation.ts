@@ -137,8 +137,7 @@ export function validateEnquiry(input: EnquiryInput, serviceValues: readonly str
   // The budget question is optional (PRD §6.6).
   if (budgetRange && !allBudgets.includes(budgetRange)) errors.budgetRange = "Please choose one of the listed budget ranges.";
 
-  if (!projectDescription) errors.projectDescription = "Please describe what you are working on.";
-  else if (projectDescription.length > DESCRIPTION_MAX_LENGTH) errors.projectDescription = `Please keep your description under ${DESCRIPTION_MAX_LENGTH} characters.`;
+  if (projectDescription.length > DESCRIPTION_MAX_LENGTH) errors.projectDescription = `Please keep your description under ${DESCRIPTION_MAX_LENGTH} characters.`;
 
   if (preferredCurrency && !oneOf(preferredCurrency, CURRENCY_OPTIONS)) errors.preferredCurrency = "Please choose NGN or USD.";
 

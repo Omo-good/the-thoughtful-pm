@@ -172,7 +172,7 @@ export function ContactForm({ initialService, fallbackEmail, serviceChoices }: C
 
       <Field label="What kind of help do you need?" id="serviceRequired" error={errors.serviceRequired} describedBy={describedBy("serviceRequired")}>
         <select id="serviceRequired" name="serviceRequired" required value={values.serviceRequired} onChange={(e) => update("serviceRequired", e.target.value)} className={inputClass} aria-invalid={Boolean(errors.serviceRequired)} aria-describedby={describedBy("serviceRequired")}>
-          <option value="">Choose one</option>
+          <option value="">Select a service</option>
           {choices.map((choice) => (
             <option key={choice.value} value={choice.value}>
               {choice.label}
@@ -181,8 +181,8 @@ export function ContactForm({ initialService, fallbackEmail, serviceChoices }: C
         </select>
       </Field>
 
-      <Field label="Additional message" id="projectDescription" error={errors.projectDescription} describedBy={describedBy("projectDescription")}>
-        <textarea id="projectDescription" name="projectDescription" rows={4} required value={values.projectDescription} onChange={(e) => update("projectDescription", e.target.value)} className={inputClass} aria-invalid={Boolean(errors.projectDescription)} aria-describedby={describedBy("projectDescription")} />
+      <Field label="Anything else you'd like me to know? (optional)" id="projectDescription" error={errors.projectDescription} describedBy={describedBy("projectDescription")}>
+        <textarea id="projectDescription" name="projectDescription" rows={4} value={values.projectDescription} onChange={(e) => update("projectDescription", e.target.value)} className={inputClass} aria-invalid={Boolean(errors.projectDescription)} aria-describedby={describedBy("projectDescription")} />
       </Field>
 
       {/* Honeypot: hidden from people and assistive technology. Bots tend to fill it in. */}
