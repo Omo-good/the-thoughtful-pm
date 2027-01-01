@@ -18,6 +18,13 @@ export function SiteFooter() {
         <div>
           <p className="font-display text-3xl text-charcoal">{siteConfig.brandName}</p>
           <p className="mt-3 max-w-md text-muted">{siteConfig.tagline}</p>
+          {siteConfig.email ? (
+            <p className="mt-2">
+              <a href={`mailto:${siteConfig.email}`} className="text-charcoal hover:underline">
+                {siteConfig.email}
+              </a>
+            </p>
+          ) : null}
         </div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-3">
           {footerLinks.map((item) => (
@@ -27,11 +34,6 @@ export function SiteFooter() {
           ))}
         </nav>
         <div className="flex flex-col gap-3">
-          {siteConfig.email ? (
-            <a href={`mailto:${siteConfig.email}`} className="text-teal hover:underline">
-              {siteConfig.email}
-            </a>
-          ) : null}
           <SocialLinks />
         </div>
       </div>
