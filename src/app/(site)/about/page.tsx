@@ -13,7 +13,6 @@ export const metadata: Metadata = buildMetadata({
   path: "/about",
 });
 
-
 const principles = [
   { title: "Curiosity", description: "Asking thoughtful questions and challenging assumptions before jumping to solutions." },
   { title: "Clarity", description: "Making complex problems easier to understand and act on." },
@@ -56,62 +55,71 @@ const personJsonLd = {
   url: absoluteUrl("/about"),
 };
 
+/** A list row: a rule above each item, and the list closes with a rule below. */
+const listClass = "mt-8 grid border-b border-[rgba(28,24,19,0.36)] md:mt-0 md:gap-x-10";
+
 export default async function AboutPage() {
   const { about: portrait, aboutSecond } = await getPortraits();
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
       <JsonLd data={personJsonLd} />
 
-      {/* Portrait with the gold block offset behind it. Replace the placeholder with the approved portrait (at least 1600 × 2000 px). */}
-      <section className="flex flex-col gap-10 px-6 pt-16 md:mx-[110px] md:mt-[90px] md:gap-8 md:px-0 md:pt-0">
-        <div className="grid gap-10 md:grid-cols-[5fr_7fr] md:gap-[90px]">
-        <AboutPhotos portrait={portrait} second={aboutSecond} />
-        <div className="flex flex-col gap-8">
-          <h1 className="font-display text-[44px] font-normal leading-[1.1] md:text-[84px] md:leading-[1.04]">
+      {/* Intro: text on the left, portrait on the right (desktop); text then portrait (mobile). */}
+      <section className="grid gap-12 px-6 pb-9 pt-12 md:mx-[110px] md:grid-cols-[minmax(0,1fr)_520px] md:items-center md:gap-24 md:px-0 md:pb-[88px] md:pt-24">
+        <div className="flex flex-col">
+          <h1 className="font-display text-[44px] font-normal leading-[1.08] md:text-[84px] md:leading-[1.04]">
             I bring clarity to ideas, structure to complexity, and intention to product decisions.
           </h1>
-          <p className="text-base leading-[1.7] text-charcoal md:text-[18px] md:leading-[1.75]">
+          <p className="mt-6 text-base leading-[1.7] text-charcoal md:mt-9 md:text-[18px] md:leading-[1.75]">
             Hi, I&apos;m Goodness, a Product Manager passionate about shaping ideas into products that solve meaningful problems. I believe good product work starts with understanding people, asking the right questions and identifying problems worth solving, then turning those insights into action.
           </p>
-          <p className="text-base leading-[1.7] text-charcoal md:text-[18px] md:leading-[1.75]">
+          <p className="mt-4 text-base leading-[1.7] text-charcoal md:mt-5 md:text-[18px] md:leading-[1.75]">
             My approach combines product strategy, discovery and execution. I work to understand business goals and user needs, explore opportunities, define product direction, and translate decisions into clear requirements and actionable plans. Whether shaping an idea, defining an MVP or helping a team move a product forward, I focus on bringing clarity to the process and helping teams build with purpose.
           </p>
-          <p className="text-[14px] text-charcoal md:text-[15px]">Founder · Product Manager · The Thoughtful PM</p>
+          <p className="mt-4 text-[14px] text-charcoal md:mt-6 md:text-[15px]">Founder · Product Manager · The Thoughtful PM</p>
         </div>
-        </div>
+        <AboutPhotos portrait={portrait} second={aboutSecond} />
       </section>
 
-      <section className="mt-20 px-6 md:mt-[150px] md:px-[110px]">
-        <div className="border-t border-[rgba(28,24,19,0.36)] pt-12 md:pt-16">
-          <h2 className="font-display text-[32px] font-normal leading-[1.15] md:text-[44px] md:leading-[1.1]">How I think about product management</h2>
-          <ul className="mt-10 grid gap-x-10 md:grid-cols-2">
-            {principles.map((item) => (
-              <li key={item.title} className="flex flex-col gap-2 border-b border-[rgba(28,24,19,0.36)] py-6">
-                <span className="font-display text-[28px] leading-[1.2]">{item.title}</span>
-                <span className="text-base leading-[1.6] text-charcoal">{item.description}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* How I think: heading beside the list on desktop, above it on mobile. */}
+      <section className="border-t border-[rgba(28,24,19,0.36)] px-6 py-8 md:mx-[110px] md:grid md:grid-cols-[380px_minmax(0,1fr)] md:gap-14 md:px-0 md:py-16">
+        <h2 className="font-display text-[32px] font-normal leading-[1.15] md:text-[44px] md:leading-[1.1]">
+          How I think about product management
+        </h2>
+        <ul className={`${listClass} md:grid-cols-2`}>
+          {principles.map((item) => (
+            <li key={item.title} className="border-t border-[rgba(28,24,19,0.36)] py-5 md:py-7">
+              <span className="block font-display text-[22px] leading-[1.2] md:mb-2.5 md:text-[28px]">{item.title}</span>
+              <span className="block text-[15px] leading-[1.65] text-charcoal md:text-[16px] md:leading-[1.7]">{item.description}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="mt-20 px-6 md:mt-[150px] md:px-[110px]">
-        <div className="border-t border-[rgba(28,24,19,0.36)] pt-12 md:pt-16">
-          <h2 className="font-display text-[32px] font-normal leading-[1.15] md:text-[44px] md:leading-[1.1]">Where I add value</h2>
-          <ul className="mt-10 grid gap-x-10 md:grid-cols-3">
-            {expertise.map((item) => (
-              <li key={item.title} className="flex flex-col gap-2 border-b border-[rgba(28,24,19,0.36)] py-6">
-                <span className="font-display text-[28px] leading-[1.2]">{item.title}</span>
-                <span className="text-base leading-[1.6] text-charcoal">{item.description}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* Where I add value: same layout; three columns on desktop. */}
+      <section className="px-6 pt-10 md:mx-[110px] md:grid md:grid-cols-[380px_minmax(0,1fr)] md:gap-14 md:border-t md:border-[rgba(28,24,19,0.36)] md:px-0 md:pt-16">
+        <h2 className="font-display text-[32px] font-normal leading-[1.15] md:text-[44px] md:leading-[1.1]">
+          Where I add value
+        </h2>
+        <ul className={`${listClass} md:grid-cols-3`}>
+          {expertise.map((item) => (
+            <li key={item.title} className="border-t border-[rgba(28,24,19,0.36)] py-5 md:py-7">
+              <span className="block font-display text-[22px] leading-[1.2] md:mb-2.5 md:text-[28px]">{item.title}</span>
+              <span className="block text-[15px] leading-[1.65] text-charcoal md:text-[16px] md:leading-[1.7]">{item.description}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="mx-6 mt-20 flex flex-col items-start gap-8 border-t border-[rgba(28,24,19,0.36)] pt-16 md:mx-[110px] md:mt-[150px] md:flex-row md:items-center md:justify-between md:px-0 md:py-14">
-        <h2 className="font-display text-[34px] font-normal leading-[1.1] md:text-[52px]">Let&apos;s build something meaningful.</h2>
-        <Link href="/contact" className="inline-flex h-14 shrink-0 items-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep md:h-[60px]">
+      {/* Closing: a band with rules top and bottom on desktop; full-width button on mobile. */}
+      <section className="mt-14 border-t border-[rgba(28,24,19,0.36)] px-6 pb-10 pt-10 md:mx-[110px] md:mt-[120px] md:flex md:items-center md:justify-between md:gap-10 md:border-b md:px-0 md:py-14">
+        <h2 className="font-display text-[34px] font-normal leading-[1.15] md:text-[52px] md:leading-[1.1]">
+          Let&apos;s build something meaningful.
+        </h2>
+        <Link
+          href="/contact"
+          className="mt-6 block bg-gold px-5 py-4 text-center text-[15px] font-medium text-ivory hover:bg-gold-deep md:mt-0 md:inline-block md:whitespace-nowrap md:px-[30px] md:py-[18px]"
+        >
           Work With Me
         </Link>
       </section>

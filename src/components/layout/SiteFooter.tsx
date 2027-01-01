@@ -49,7 +49,7 @@ function LightFooter() {
   );
 }
 
-/** Homepage only: charcoal band, as on the approved Home boards. */
+/** Homepage and About: charcoal band, as on the approved boards. */
 function DarkFooter() {
   return (
     <footer className="mt-16 bg-charcoal px-5 pb-10 pt-10 text-[14px] text-ivory sm:px-8 md:mt-24">
@@ -87,5 +87,5 @@ function DarkFooter() {
 
 export function SiteFooter() {
   const pathname = usePathname();
-  return pathname === "/" ? <DarkFooter /> : <LightFooter />;
+  return pathname === "/" || pathname === "/about" ? <DarkFooter /> : <LightFooter />;
 }
