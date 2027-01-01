@@ -31,7 +31,7 @@ export function ShareButton({ title, path }: { title: string; path: string }) {
     >
       {status === "copied" ? <Check aria-hidden="true" className="h-4 w-4" /> : <Share2 aria-hidden="true" className="h-4 w-4" />}
       <span aria-live="polite">
-        {status === "copied" ? "Link copied" : status === "failed" ? "Could not share" : "Share this article"}
+        {status === "copied" ? "Link copied" : status === "failed" ? "Could not share" : "Share"}
       </span>
     </button>
   );

@@ -3,13 +3,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { buildMetadata } from "@/lib/metadata";
-import { getInsightDetail, getRelatedInsightList } from "@/lib/insights-source";
+import { getInsightDetail, getInsightList, getRelatedInsightList } from "@/lib/insights-source";
+import { addHeadingIds } from "@/lib/article-toc";
 import { insightCategoryName } from "@/data/content-categories";
 import { formatDate } from "@/lib/utils";
 import { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { ReadingTime } from "@/components/ui/ReadingTime";
 import { ShareButton } from "@/components/insights/ShareButton";
+import { CopyLinkButton, SaveButton } from "@/components/insights/ArticleActions";
 import { ArticleCard } from "@/components/insights/ArticleCard";
 import { absoluteUrl, siteConfig } from "@/data/site-config";
 
@@ -43,6 +45,12 @@ export default async function InsightArticlePage({ params }: { params: Params })
 
   const crumbs = [{ label: "Home", href: "/" }, { label: "Insights", href: "/insights" }, { label: article.title }];
   const related = await getRelatedInsightList(article, 3);
+  const { html: bodyHtml, toc } = addHeadingIds(article.html);
+  // Newest first. Previous means the older article, next means the newer one.
+  const ordered = [...(await getInsightList())].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const position = ordered.findIndex((a) => a.slug === article.slug);
+  const newer = position > 0 ? ordered[position - 1] : null;
+  const older = position >= 0 && position < ordered.length - 1 ? ordered[position + 1] : null;
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -117,7 +125,7 @@ export default async function InsightArticlePage({ params }: { params: Params })
         </div>
 
         <div className="grid gap-16 pt-20 md:grid-cols-[7fr_5fr] md:gap-[110px]">
-          <div className="article-body max-w-[700px]" dangerouslySetInnerHTML={{ __html: article.html }} />
+          <div className="article-body max-w-[700px]" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
           <aside className="flex flex-col gap-6 border-t border-[rgba(28,24,19,0.14)] pt-7 md:border-t-0 md:pt-0">
             {article.tags?.length ? (
               <>
@@ -131,8 +139,26 @@ export default async function InsightArticlePage({ params }: { params: Params })
                 </ul>
               </>
             ) : null}
+            {toc.length > 0 ? (
+              <nav aria-label="On this page" className="flex flex-col gap-3">
+                <span className="text-sm text-muted">On this page</span>
+                <ul className="flex flex-col gap-2 text-sm">
+                  {toc.map((item) => (
+                    <li key={item.id}>
+                      <a href={`#${item.id}`} className="text-[#4A4034] underline-offset-4 hover:text-gold hover:underline">
+                        {item.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ) : null}
             <span className="text-sm text-muted">Share</span>
-            <ShareButton title={article.title} path={`/insights/${article.slug}`} />
+            <div className="flex flex-wrap gap-3">
+              <SaveButton slug={article.slug} />
+              <ShareButton title={article.title} path={`/insights/${article.slug}`} />
+              <CopyLinkButton path={`/insights/${article.slug}`} />
+            </div>
             <a
               href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(absoluteUrl(`/insights/${article.slug}`))}`}
               target="_blank"
@@ -144,6 +170,31 @@ export default async function InsightArticlePage({ params }: { params: Params })
           </aside>
         </div>
       </article>
+
+      {older || newer ? (
+        <nav aria-label="More articles" className="grid gap-10 border-t border-[rgba(28,24,19,0.14)] px-6 py-16 md:grid-cols-2 md:px-[110px]">
+          <div className="flex flex-col gap-3">
+            {older ? (
+              <>
+                <span className="text-sm text-muted">Previous article</span>
+                <Link href={`/insights/${older.slug}`} className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.15] text-charcoal hover:text-gold">
+                  {older.title}
+                </Link>
+              </>
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-3 md:items-end md:text-right">
+            {newer ? (
+              <>
+                <span className="text-sm text-muted">Next article</span>
+                <Link href={`/insights/${newer.slug}`} className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.15] text-charcoal hover:text-gold">
+                  {newer.title}
+                </Link>
+              </>
+            ) : null}
+          </div>
+        </nav>
+      ) : null}
 
       {related.length > 0 ? (
         <section aria-labelledby="related-heading" className="px-6 pb-24 md:px-[110px]">
