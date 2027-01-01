@@ -10,135 +10,96 @@ export const metadata: Metadata = buildMetadata({
   path: "/work",
 });
 
-// Filters and pagination use URL parameters, so the page works without client-side JavaScript
-// and stays practical as the number of case studies grows.
-const PAGE_SIZE = 6;
-const kicker = "text-[11px] font-medium uppercase tracking-[0.34em] text-gold";
+// Each project is a full-height card pinned below the header; the next card slides up over it.
+// The stack is CSS sticky, so it needs no JavaScript and does not take over the scroll.
+const STICKY_TOP = ["top-[96px] md:top-[120px]", "top-[112px] md:top-[120px]", "top-[128px] md:top-[120px]"];
 
 interface WorkPageProps {
-  searchParams: Promise<{ q?: string; tag?: string; page?: string }>;
+  searchParams: Promise<{ q?: string }>;
 }
 
-function filterProjects(projects: Project[], q: string, tag: string) {
+function filterProjects(projects: Project[], q: string) {
   const term = q.trim().toLowerCase();
-  return projects.filter((p) => {
-    if (tag && p.tag.toLowerCase() !== tag.toLowerCase()) return false;
-    if (!term) return true;
-    return `${p.name} ${p.tag} ${p.tagline} ${p.role}`.toLowerCase().includes(term);
-  });
-}
-
-function buildHref(params: { q: string; tag: string; page: number }) {
-  const search = new URLSearchParams();
-  if (params.q) search.set("q", params.q);
-  if (params.tag) search.set("tag", params.tag);
-  if (params.page > 1) search.set("page", String(params.page));
-  const query = search.toString();
-  return query ? `/work?${query}` : "/work";
+  if (!term) return projects;
+  return projects.filter((p) => `${p.name} ${p.tag} ${p.tagline} ${p.role}`.toLowerCase().includes(term));
 }
 
 export default async function WorkPage({ searchParams }: WorkPageProps) {
-  const { q = "", tag = "", page = "1" } = await searchParams;
+  const { q = "" } = await searchParams;
   const projects = await getProjects();
-
-  const tags = Array.from(new Set(projects.map((p) => p.tag)));
-  const filtered = filterProjects(projects, q, tag);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const current = Math.min(Math.max(1, Number.parseInt(page, 10) || 1), totalPages);
-  const pageItems = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
-  const from = filtered.length === 0 ? 0 : (current - 1) * PAGE_SIZE + 1;
-  const to = Math.min(current * PAGE_SIZE, filtered.length);
+  const filtered = filterProjects(projects, q);
 
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
-      <section className="px-6 pt-16 md:px-[110px] md:pt-[90px]">
-        <h1 className="mt-6 font-display text-[clamp(2.75rem,7vw,6rem)] font-normal leading-[1.02]">Selected work</h1>
-        <p className="mt-8 max-w-[640px] text-lg leading-[1.7] text-[#4A4034]">
-          Products shaped through thoughtful discovery, strategic decisions and purposeful execution.
-        </p>
-        <p className="mt-4 max-w-[640px] text-base leading-[1.7] text-[#4A4034]">
+      <section className="grid gap-5 px-6 pb-12 pt-16 md:grid-cols-[minmax(0,1fr)_380px] md:gap-12 md:px-[110px] md:pb-14 md:pt-[88px]">
+        <h1 className="font-display text-[52px] font-normal leading-none md:text-[88px]">Selected work</h1>
+
+        <details className="group md:col-start-2 md:row-start-1 md:justify-self-end">
+          <summary aria-label="Search projects" className="flex cursor-pointer list-none justify-end [&::-webkit-details-marker]:hidden">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+          </summary>
+          <form action="/work" role="search" className="mt-4 flex w-full md:w-[380px]">
+            <label className="sr-only" htmlFor="work-search">
+              Search projects
+            </label>
+            <input
+              id="work-search"
+              name="q"
+              defaultValue={q}
+              placeholder="Search projects"
+              className="h-11 w-full border border-[rgba(28,24,19,0.36)] bg-ivory px-4 text-[15px] text-charcoal placeholder:text-[#4A4034]"
+            />
+          </form>
+        </details>
+
+        <div className="md:col-start-1 md:row-start-2">
+          <p className="text-[16px] leading-[1.6] md:text-[19px] md:max-w-[560px]">
+            Products shaped through thoughtful discovery, strategic decisions and purposeful execution.
+          </p>
+        </div>
+        <p className="text-[16px] leading-[1.6] md:col-start-2 md:row-start-2 md:mt-[92px]">
           Every product starts with a problem worth understanding. Here&apos;s a selection of the products I&apos;ve helped bring to life.
         </p>
       </section>
 
-      <section className="mt-14 flex flex-col gap-6 px-6 md:mt-16 md:flex-row md:items-center md:justify-between md:px-[110px]">
-        <nav aria-label="Filter by category" className="flex flex-wrap gap-6 text-sm">
-          <Link href={buildHref({ q, tag: "", page: 1 })} className={!tag ? "text-gold underline underline-offset-8" : "text-charcoal"}>
-            All <span className="text-muted">{projects.length}</span>
-          </Link>
-          {tags.map((t) => {
-            const count = projects.filter((p) => p.tag === t).length;
-            const active = tag.toLowerCase() === t.toLowerCase();
-            return (
-              <Link
-                key={t}
-                href={buildHref({ q, tag: t, page: 1 })}
-                className={active ? "text-gold underline underline-offset-8" : "text-charcoal"}
+      <section className="flex flex-col px-6 pb-10 md:px-[110px]">
+        {filtered.map((project, i) => {
+          const reverse = i % 2 === 1;
+          return (
+            <article
+              key={project.slug}
+              className={`sticky ${STICKY_TOP[i % STICKY_TOP.length]} mb-4 flex h-[560px] flex-col gap-6 border border-[rgba(28,24,19,0.36)] bg-ivory p-6 shadow-[0_-12px_32px_rgba(28,24,19,0.08)] md:mb-0 md:h-[600px] md:grid md:items-center md:gap-[72px] md:p-[60px] ${
+                reverse ? "md:grid-cols-[1fr_1.2fr]" : "md:grid-cols-[1.2fr_1fr]"
+              }`}
+            >
+              <div
+                className={`relative w-full overflow-hidden bg-ivory md:h-[472px] ${reverse ? "md:order-last" : ""}`}
               >
-                {t} <span className="text-muted">{count}</span>
-              </Link>
-            );
-          })}
-        </nav>
-        <form action="/work" role="search" className="flex w-full md:w-80">
-          {tag ? <input type="hidden" name="tag" value={tag} /> : null}
-          <label className="sr-only" htmlFor="work-search">
-            Search projects
-          </label>
-          <input
-            id="work-search"
-            name="q"
-            defaultValue={q}
-            placeholder="Search projects"
-            className="h-11 w-full border border-[rgba(28,24,19,0.22)] bg-sand px-4 text-[15px] text-chocolate placeholder:text-muted"
-          />
-        </form>
+                {project.cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={project.cover} alt="" className="aspect-[16/10] w-full object-cover md:h-[472px] md:aspect-auto" />
+                ) : (
+                  <div aria-hidden="true" className="aspect-[16/10] w-full bg-[#E8D9BE] md:h-[472px] md:aspect-auto" />
+                )}
+              </div>
+              <div>
+                <p className="text-[13px] md:text-[14px]">
+                  {project.tag}, {project.role}
+                </p>
+                <h2 className="mt-3 font-display text-[40px] font-normal leading-[1.05] md:mt-0 md:text-[64px] md:leading-[1.05]">{project.name}</h2>
+                <p className="mt-3 text-[16px] leading-[1.6] md:mt-4 md:text-[18px] md:leading-[1.6]">{project.tagline}</p>
+                <Link href={`/work/${project.slug}`} className="mt-6 inline-block border-b border-gold pb-1 text-[15px] md:mt-7">
+                  Read the case study
+                </Link>
+              </div>
+            </article>
+          );
+        })}
+        {filtered.length === 0 ? <p className="px-6 text-lg text-[#4A4034] md:px-[110px]">No case studies match that search yet.</p> : null}
       </section>
-
-      <section className="mt-10 grid gap-7 px-6 md:mt-12 md:grid-cols-3 md:px-[110px]">
-        {pageItems.map((project) => (
-          <Link key={project.slug} href={`/work/${project.slug}`} className="group flex flex-col border border-[rgba(28,24,19,0.14)] bg-sand">
-            {project.cover ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={project.cover} alt="" className="aspect-[16/9] w-full object-cover" />
-            ) : (
-              <div aria-hidden="true" className="aspect-[16/9] w-full bg-[#E8D9BE]" />
-            )}
-            <div className="flex flex-1 flex-col gap-3 p-7">
-              <span className={kicker}>
-                {project.tag}, {project.role}
-              </span>
-              <span className="font-display text-[34px] leading-none">{project.name}</span>
-              <span className="text-[15px] leading-[1.6] text-[#4A4034]">{project.tagline}</span>
-              <span className="mt-auto pt-4 text-sm text-gold underline underline-offset-8">Read the case study</span>
-            </div>
-          </Link>
-        ))}
-        {filtered.length === 0 ? <p className="text-lg text-[#4A4034] md:col-span-3">No case studies match that search yet.</p> : null}
-      </section>
-
-      <section className="mt-12 flex flex-col gap-6 px-6 md:mt-14 md:flex-row md:items-center md:justify-between md:px-[110px]">
-        <span className="text-sm text-[#4A4034]">
-          Showing {from}–{to} of {filtered.length}
-        </span>
-        {totalPages > 1 ? (
-          <nav aria-label="Pagination" className="flex flex-wrap gap-2">
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-              <Link
-                key={n}
-                href={buildHref({ q, tag, page: n })}
-                aria-current={n === current ? "page" : undefined}
-                className={`inline-flex h-10 w-10 items-center justify-center text-sm ${
-                  n === current ? "bg-gold text-ivory" : "border border-[rgba(28,24,19,0.22)] text-charcoal"
-                }`}
-              >
-                {n}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
-      </section>
-
     </main>
   );
 }
