@@ -8,10 +8,12 @@ interface ContactPanelProps {
   initialService: string;
   fallbackEmail: string | null;
   services: Service[];
+  /** Non-service choices from the back office, such as partnership or speaking enquiries. */
+  enquiryOptions?: string[];
 }
 
 /** Renders the form with a preselected service. Used directly as the static fallback too (no service). */
-export function ContactPanel({ initialService, fallbackEmail, services }: ContactPanelProps) {
+export function ContactPanel({ initialService, fallbackEmail, services, enquiryOptions = [] }: ContactPanelProps) {
   const selected = initialService
     ? services.find((s) => s.enquiryValue === initialService || s.slug === initialService)
     : undefined;
@@ -27,14 +29,17 @@ export function ContactPanel({ initialService, fallbackEmail, services }: Contac
       <ContactForm
         initialService={selected?.enquiryValue ?? ""}
         fallbackEmail={fallbackEmail}
-        serviceChoices={services.map((s) => ({ value: s.enquiryValue, label: s.name }))}
+        serviceChoices={[
+          ...services.map((s) => ({ value: s.enquiryValue, label: s.name })),
+          ...enquiryOptions.map((name) => ({ value: name, label: name })),
+        ]}
       />
     </div>
   );
 }
 
 /** Reads ?service= on the client so the page itself can stay statically prerendered. */
-export function ContactPanelFromUrl({ fallbackEmail, services }: { fallbackEmail: string | null; services: Service[] }) {
+export function ContactPanelFromUrl({ fallbackEmail, services, enquiryOptions }: { fallbackEmail: string | null; services: Service[]; enquiryOptions?: string[] }) {
   const params = useSearchParams();
-  return <ContactPanel initialService={params.get("service") ?? ""} fallbackEmail={fallbackEmail} services={services} />;
+  return <ContactPanel initialService={params.get("service") ?? ""} fallbackEmail={fallbackEmail} services={services} enquiryOptions={enquiryOptions} />;
 }

@@ -130,6 +130,19 @@ export async function getServices(): Promise<Service[]> {
   return localServices;
 }
 
+const fallbackEnquiryOptions = ["Partnership / Collaboration", "Speaking / Other"];
+
+/** Non-service choices for the contact form, from the back office. */
+export async function getEnquiryOptions(): Promise<string[]> {
+  try {
+    const rows = await query<{ name: string }>("SELECT name FROM enquiry_options WHERE visible = 1 ORDER BY sort_order ASC, id ASC");
+    return rows.map((r) => r.name);
+  } catch {
+    // Database unavailable: use the built-in options.
+    return fallbackEnquiryOptions;
+  }
+}
+
 /** Whether public prices are shown. Falls back to the site config value. */
 export async function getShowPrices(): Promise<boolean> {
   try {

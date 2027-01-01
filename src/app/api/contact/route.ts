@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPool } from "@/lib/db";
 import { sendEnquiryAlert } from "@/lib/enquiry-alerts";
-import { getServices } from "@/lib/back-office";
+import { getEnquiryOptions, getServices } from "@/lib/back-office";
 import { isSpamHoneypot, validateEnquiry, type EnquiryInput } from "@/lib/validation";
 
 const MAX_BODY_BYTES = 20_000;
@@ -32,7 +32,8 @@ export async function POST(request: Request) {
 
   // Services come from the back office, so a service added there is accepted here too.
   const services = await getServices();
-  const result = validateEnquiry(input, services.map((s) => s.enquiryValue));
+  const enquiryOptions = await getEnquiryOptions();
+  const result = validateEnquiry(input, [...services.map((s) => s.enquiryValue), ...enquiryOptions]);
   if (!result.ok) {
     return NextResponse.json({ ok: false, message: "Please correct the highlighted fields.", errors: result.errors }, { status: 422 });
   }

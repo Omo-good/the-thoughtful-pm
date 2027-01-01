@@ -7,6 +7,7 @@ const navItems = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/services", label: "Services" },
+  { href: "/admin/enquiry-options", label: "Enquiry options" },
   { href: "/admin/enquiries", label: "Enquiries" },
   { href: "/admin/proposals", label: "Proposals" },
   { href: "/admin/clients", label: "Clients" },

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { buildMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/data/site-config";
 import { ContactPanel, ContactPanelFromUrl } from "@/components/contact/ContactPanel";
-import { getServices } from "@/lib/back-office";
+import { getEnquiryOptions, getServices } from "@/lib/back-office";
 
 export const metadata: Metadata = buildMetadata({
   title: "Contact",
@@ -15,6 +15,7 @@ const link = "text-sm text-gold underline underline-offset-8";
 
 export default async function ContactPage() {
   const services = await getServices();
+  const enquiryOptions = await getEnquiryOptions();
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
       <section aria-labelledby="contact-title" className="grid gap-14 px-6 pt-16 md:mx-[110px] md:mt-[90px] md:grid-cols-[5fr_7fr] md:gap-[100px] md:px-0 md:pt-0">
@@ -38,8 +39,8 @@ export default async function ContactPage() {
         </div>
         <div className="bg-sand p-8 md:p-[60px]">
           {/* The fallback is the same form with no preselection, so the page does not shift when ?service= is read. */}
-          <Suspense fallback={<ContactPanel initialService="" fallbackEmail={siteConfig.email} services={services} />}>
-            <ContactPanelFromUrl fallbackEmail={siteConfig.email} services={services} />
+          <Suspense fallback={<ContactPanel initialService="" fallbackEmail={siteConfig.email} services={services} enquiryOptions={enquiryOptions} />}>
+            <ContactPanelFromUrl fallbackEmail={siteConfig.email} services={services} enquiryOptions={enquiryOptions} />
           </Suspense>
         </div>
       </section>

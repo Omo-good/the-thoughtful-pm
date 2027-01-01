@@ -305,6 +305,27 @@ export async function createService(formData: FormData) {
   redirect(`/admin/services/${encodeURIComponent(slug)}?created=1`);
 }
 
+// Adds a non-service choice to the contact form's dropdown.
+export async function createEnquiryOption(formData: FormData) {
+  await requireToken();
+  const name = String(formData.get("name") ?? "").trim().slice(0, 120);
+  if (!name) redirect("/admin/enquiry-options?error=missing");
+
+  const existing = await query("SELECT id FROM enquiry_options WHERE name = ?", [name]);
+  if (existing.length > 0) redirect("/admin/enquiry-options?error=taken");
+
+  const last = await query<{ sort_order: number }>("SELECT sort_order FROM enquiry_options ORDER BY sort_order DESC LIMIT 1");
+  const created = await query(
+    "INSERT INTO enquiry_options (name, sort_order, visible) VALUES (?, ?, 1)",
+    [name, (last[0]?.sort_order ?? 0) + 1],
+  ).then(() => true, () => false);
+  if (!created) redirect("/admin/enquiry-options?error=failed");
+
+  revalidatePublic();
+  revalidatePath("/admin/enquiry-options");
+  redirect("/admin/enquiry-options?saved=1");
+}
+
 // Marks an enquiry as handled, or back to new.
 export async function setEnquiryHandled(formData: FormData) {
   await requireToken();
