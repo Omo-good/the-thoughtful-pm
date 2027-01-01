@@ -71,7 +71,7 @@ export default async function WorkPage({ searchParams }: WorkPageProps) {
           return (
             <article
               key={project.slug}
-              className={`sticky ${STICKY_TOP[i % STICKY_TOP.length]} mb-4 flex h-[560px] flex-col gap-6 border border-[rgba(28,24,19,0.36)] bg-ivory p-6 shadow-[0_-12px_32px_rgba(28,24,19,0.08)] md:mb-0 md:h-[600px] md:grid md:items-center md:gap-[72px] md:p-[60px] ${
+              className={`sticky ${STICKY_TOP[i % STICKY_TOP.length]} mb-4 flex h-[560px] flex-col gap-6 border border-[rgba(28,24,19,0.36)] bg-ivory p-6 shadow-[0_-12px_32px_rgba(28,24,19,0.08)] md:mb-0 md:h-[600px] md:grid md:items-center md:gap-[72px] md:px-16 md:py-[60px] ${
                 reverse ? "md:grid-cols-[1fr_1.2fr]" : "md:grid-cols-[1.2fr_1fr]"
               }`}
             >
