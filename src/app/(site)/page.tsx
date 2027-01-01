@@ -100,7 +100,7 @@ export default async function HomePage() {
       <section className="mx-6 mt-20 md:mx-[110px] md:mt-32">
         <div className="flex items-baseline justify-between gap-6 pb-8 md:pb-10">
           <h2 className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-normal">What I can help with</h2>
-          <Link href="/services" className={link}>All services</Link>
+          <Link href="/services" className={`${link} hidden md:inline-block`}>All services</Link>
         </div>
         <ul className="grid gap-6 md:grid-cols-3">
           {services.map((s) => (
@@ -112,15 +112,17 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
+        <Link href="/services" className={`${link} mt-8 inline-block md:hidden`}>All services</Link>
       </section>
 
       {/* Selected work */}
       <section className="mx-6 mt-20 md:mx-[110px] md:mt-32">
         <div className="flex flex-col gap-4 pb-8 sm:flex-row sm:items-end sm:justify-between md:pb-10">
           <h2 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-normal leading-[1.05]">Products I&apos;ve shaped</h2>
-          <Link href="/work" className={link}>All work</Link>
+          <Link href="/work" className={`${link} hidden sm:inline-block`}>All work</Link>
         </div>
         <FeaturedWork picks={picks} />
+        <Link href="/work" className={`${link} mt-8 inline-block sm:hidden`}>All work</Link>
       </section>
 
       {/* Latest insights: hidden when switched off in the back office, or when nothing is published */}
