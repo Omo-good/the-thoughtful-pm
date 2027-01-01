@@ -27,7 +27,7 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
     <main id="main" className="flex-1 overflow-x-clip bg-ivory text-charcoal">
       <div className="px-6 pt-10 md:px-[110px] md:pt-[50px]">
         <Link href="/work" className="text-sm text-gold underline underline-offset-8">
-          ← All work
+          All work
         </Link>
       </div>
 
@@ -61,12 +61,12 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
             <div className="flex flex-wrap items-start gap-3 px-6 py-10 md:px-10 md:py-11">
               {project.productUrl ? (
                 <a href={project.productUrl} target="_blank" rel="noopener noreferrer" className="border border-gold px-5 py-3 text-sm font-medium text-gold hover:bg-gold hover:text-ivory">
-                  Visit the product ↗
+                  Visit the product
                 </a>
               ) : null}
               {project.storeUrl ? (
                 <a href={project.storeUrl} target="_blank" rel="noopener noreferrer" className="bg-gold px-5 py-3 text-sm font-medium text-ivory hover:bg-gold-deep">
-                  Download the app ↗
+                  Download the app
                 </a>
               ) : null}
             </div>
@@ -89,7 +89,7 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
 
       {userFields.length > 0 ? (
         <section id="users" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={label}>Users and goals</p>
+          <p className={label}>Who it is for</p>
           <dl className="mt-10 grid gap-7 md:grid-cols-3">
             {userFields.map(([text, value]) => (
               <div key={text} className="flex min-h-[260px] flex-col gap-5 bg-[#EFE6D4] p-8 md:p-10">
@@ -98,6 +98,33 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
               </div>
             ))}
           </dl>
+        </section>
+      ) : null}
+
+      {project.points.length > 0 ? (
+        <section id="strategy" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
+          <p className={label}>Strategy and scope</p>
+          <ul className="mt-10 grid gap-7 md:grid-cols-3">
+            {project.points.map((point) => (
+              <li key={point} className="border-t border-[rgba(28,24,19,0.18)] pt-8">
+                <p className={`${display} text-[26px]`}>{point}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {decisions.length > 0 ? (
+        <section id="decisions" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
+          <p className={label}>Key decisions</p>
+          <ol className="mt-10 grid gap-7 md:grid-cols-3">
+            {decisions.map((decision, i) => (
+              <li key={`${i}-${decision.title}`} className="flex flex-col gap-4 border-t-2 border-gold pt-8">
+                <h3 className={`${display} text-[30px] leading-[1.2]`}>{decision.title}</h3>
+                {decision.why ? <p className="text-[16px] leading-[1.75] text-[#4A4034]">{decision.why}</p> : null}
+              </li>
+            ))}
+          </ol>
         </section>
       ) : null}
 
@@ -116,24 +143,9 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
         </section>
       ) : null}
 
-      {decisions.length > 0 ? (
-        <section id="decisions" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={label}>Key decisions</p>
-          <ol className="mt-10 grid gap-7 md:grid-cols-3">
-            {decisions.map((decision, i) => (
-              <li key={`${i}-${decision.title}`} className="flex flex-col gap-4 border-t-2 border-gold pt-8">
-                <span className="font-display text-[40px] italic text-gold">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className={`${display} text-[30px] leading-[1.2]`}>{decision.title}</h3>
-                {decision.why ? <p className="text-[16px] leading-[1.75] text-[#4A4034]">{decision.why}</p> : null}
-              </li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
-
       {project.challenges ? (
         <section id="lessons" className="mt-24 scroll-mt-24 bg-[#2B2116] px-6 py-24 text-ivory md:mt-36 md:px-[110px] md:py-36">
-          <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#D4A24C]">Challenges and lessons</p>
+          <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#D4A24C]">Challenges</p>
           <p className={`${display} mt-8 max-w-[1100px] text-[clamp(1.75rem,3.2vw,3rem)] leading-[1.3]`}>{project.challenges}</p>
         </section>
       ) : null}
@@ -156,16 +168,6 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
         </section>
       ) : null}
 
-      <section className="mx-6 mb-20 mt-24 flex flex-col gap-8 bg-gold px-8 py-16 text-ivory md:mx-[110px] md:mt-36 md:flex-row md:items-center md:justify-between md:px-[90px] md:py-20">
-        <h2 className={`${display} text-[clamp(2.25rem,4.5vw,4.5rem)]`}>
-          Have a product like this
-          <br />
-          in mind?
-        </h2>
-        <Link href="/contact" className="inline-flex h-14 shrink-0 items-center bg-ivory px-10 text-[15px] font-medium text-charcoal hover:bg-sand md:h-16">
-          Work With Me
-        </Link>
-      </section>
     </main>
   );
 }
