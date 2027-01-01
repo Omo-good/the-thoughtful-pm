@@ -16,6 +16,14 @@ export const metadata: Metadata = buildMetadata({
 });
 
 
+const howIWork = [
+  { title: "Understand", text: "Learn about the business, users and challenges." },
+  { title: "Define", text: "Establish the problem, objectives and priorities." },
+  { title: "Plan", text: "Develop the approach, requirements and roadmap." },
+  { title: "Execute", text: "Work collaboratively to move decisions into action." },
+  { title: "Evaluate", text: "Review outcomes and identify what comes next." },
+];
+
 export default async function ServicesPage() {
   const services = await getServices();
   const showPrices = await getShowPrices();
@@ -36,10 +44,10 @@ export default async function ServicesPage() {
 
       <section aria-labelledby="services-title" className="px-6 pt-16 md:px-[110px] md:pt-[90px]">
         <h1 id="services-title" className="mt-6 font-display text-[clamp(2.75rem,7vw,6.5rem)] font-normal leading-[1.04] tracking-[-0.01em]">
-          How we can work together.
+          Thoughtful support for products that matter.
         </h1>
         <p className="mt-10 max-w-[640px] text-lg leading-[1.7] text-[#4A4034] md:text-[19px]">
-          Each service has a defined scope and deliverables. Pick the one that matches where you are, or describe your situation and we&apos;ll find the right starting point.
+          From shaping ideas to improving existing products, I help founders and product teams make clearer decisions, build the right things and deliver with purpose.
         </p>
       </section>
 
@@ -65,7 +73,7 @@ export default async function ServicesPage() {
                   href={`/contact?service=${encodeURIComponent(service.enquiryValue)}`}
                   className="self-start text-sm text-gold underline underline-offset-8"
                 >
-                  Request this service →
+                  Explore service
                 </Link>
               </div>
             </li>
@@ -73,13 +81,28 @@ export default async function ServicesPage() {
         </ol>
       </section>
 
+      <section className="mx-6 mt-24 md:mx-[110px] md:mt-[150px]">
+        <h2 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-normal leading-[1.05]">How I work</h2>
+        <ol className="mt-10 grid gap-x-12 gap-y-10 border-t border-[rgba(28,24,19,0.18)] pt-10 md:grid-cols-5">
+          {howIWork.map((step) => (
+            <li key={step.title} className="flex flex-col gap-3">
+              <span className="font-display text-2xl">{step.title}</span>
+              <span className="text-base leading-[1.6] text-[#4A4034]">{step.text}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       <section className="mx-6 mt-24 flex flex-col gap-8 border-t border-[#DCCDB2] pt-16 md:mx-[110px] md:mt-[150px] md:flex-row md:items-center md:justify-between md:gap-15 md:px-[90px] md:py-[110px]">
-        <h2 className="max-w-[760px] font-display text-[clamp(2.5rem,5vw,4rem)] font-normal leading-[1.05]">Not sure which service fits?</h2>
+        <div className="flex flex-col gap-5">
+          <h2 className="max-w-[760px] font-display text-[clamp(2.5rem,5vw,4rem)] font-normal leading-[1.05]">Have something worth building?</h2>
+          <p className="max-w-[560px] text-lg leading-[1.6] text-[#4A4034]">Let&apos;s talk about your product, the challenges you&apos;re facing and how thoughtful product support can help.</p>
+        </div>
         <Link
           href="/contact"
           className="inline-flex h-14 shrink-0 items-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep md:h-[60px]"
         >
-          Start a Conversation
+          Let&apos;s work together
         </Link>
       </section>
     </main>
