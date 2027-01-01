@@ -39,19 +39,19 @@ export default function PrivacyPage() {
             <p className={body}>
               I use your information to respond to your enquiries, provide the services you request and improve your experience on the website.
             </p>
-            <p className={body}>[to confirm: whether I send updates or newsletters, and how consent is recorded]</p>
+            <p className={body}>I do not currently send newsletters or marketing emails.</p>
           </section>
 
           <section className="border-b border-[rgba(28,24,19,0.14)] py-10">
             <p className={label}>Cookies and analytics</p>
-            <p className={body}>This website does not currently use analytics or non-essential tracking. If that changes, this policy will be updated first.</p>
-            <p className={body}>You can choose to disable cookies in your browser settings.</p>
+            <p className={body}>This website does not currently use analytics or tracking cookies. If that changes, this policy will be updated first.</p>
+            <p className={body}>Saved articles are stored in your browser only, so they stay on the device you used to save them. You can clear them from your browser settings.</p>
           </section>
 
           <section className="border-b border-[rgba(28,24,19,0.14)] py-10">
             <p className={label}>Sharing your information</p>
             <p className={body}>
-              Enquiries are sent through a third-party form service, which forwards them to me by email. [to confirm: the name of the form service]
+              Enquiries are stored in the website's database, which is hosted by Hostinger, and sent to me by email.
             </p>
             <p className={body}>I do not sell your personal information.</p>
           </section>
