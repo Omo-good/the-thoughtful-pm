@@ -150,7 +150,7 @@ export const projects: Project[] = [
   {
     slug: "gbejaqr",
     name: "GbejaQR",
-    tag: "Cybersecurity",
+    tag: "Cybersecurity / Digital Safety",
     tagline: "Scan with confidence. Stay protected from malicious QR codes.",
     role: "Product Manager",
     platform: "Web",
@@ -187,7 +187,7 @@ export const projects: Project[] = [
   {
     slug: "data2cash",
     name: "Data2Cash",
-    tag: "Fintech",
+    tag: "Fintech / Telecommunications",
     tagline: "Buy data and turn part of it into wallet cash.",
     role: "Product Manager",
     platform: "Web and mobile app",
