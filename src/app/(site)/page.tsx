@@ -142,9 +142,9 @@ export default async function HomePage() {
 
       {/* Call to action */}
       <section className="mx-6 mt-20 flex flex-col items-start gap-8 border border-[rgba(28,24,19,0.36)] p-8 md:mx-[110px] md:mt-32 md:flex-row md:items-center md:justify-between md:gap-16 md:p-[60px]">
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5 md:flex-1">
           <h2 className="font-display text-[32px] font-normal leading-[1.15] md:text-[52px] md:leading-[1.1]">Have an idea worth building?</h2>
-          <p className="max-w-[560px] text-base leading-[1.6] text-[#4A4034] md:text-lg">Tell me what you&apos;re working on and we can explore whether I can help.</p>
+          <p className="max-w-[640px] text-base leading-[1.6] text-[#4A4034] md:text-lg">Tell me what you&apos;re working on, and we&apos;ll see where I can help.</p>
         </div>
         <Link href="/contact" className="inline-flex h-14 shrink-0 items-center justify-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep md:h-16">
           Work With Me
