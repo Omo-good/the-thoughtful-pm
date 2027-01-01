@@ -106,7 +106,7 @@ function oneOf<T extends readonly string[]>(value: string, options: T): boolean 
   return (options as readonly string[]).includes(value);
 }
 
-export function validateEnquiry(input: EnquiryInput): ValidationResult {
+export function validateEnquiry(input: EnquiryInput, serviceValues: readonly string[] = SERVICE_OPTIONS): ValidationResult {
   const errors: EnquiryErrors = {};
 
   const fullName = text(input.fullName, 120);
@@ -129,7 +129,7 @@ export function validateEnquiry(input: EnquiryInput): ValidationResult {
   if (website === null) errors.website = "Please enter a valid website address, or leave this blank.";
 
   if (!serviceRequired) errors.serviceRequired = "Please choose the service you are interested in.";
-  else if (!oneOf(serviceRequired, SERVICE_OPTIONS)) errors.serviceRequired = "Please choose one of the listed services.";
+  else if (!oneOf(serviceRequired, serviceValues)) errors.serviceRequired = "Please choose one of the listed services.";
 
   if (projectStage && !oneOf(projectStage, PROJECT_STAGE_OPTIONS)) errors.projectStage = "Please choose one of the listed project stages.";
 

@@ -24,7 +24,11 @@ export function ContactPanel({ initialService, fallbackEmail, services }: Contac
           </span>
         </p>
       ) : null}
-      <ContactForm initialService={selected?.enquiryValue ?? ""} fallbackEmail={fallbackEmail} />
+      <ContactForm
+        initialService={selected?.enquiryValue ?? ""}
+        fallbackEmail={fallbackEmail}
+        serviceChoices={services.map((s) => ({ value: s.enquiryValue, label: s.name }))}
+      />
     </div>
   );
 }

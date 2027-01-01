@@ -3,6 +3,11 @@
 import { useRef, useState, type FormEvent } from "react";
 import { SERVICE_OPTIONS, validateEnquiry, type EnquiryErrors } from "@/lib/validation";
 
+export interface ServiceChoice {
+  value: string;
+  label: string;
+}
+
 type TextField =
   | "fullName"
   | "email"
@@ -41,15 +46,19 @@ interface ContactFormProps {
   initialService?: string;
   fallbackEmail: string | null;
   showBudget?: boolean;
+  /** Services from the back office. Falls back to the built-in list when not given. */
+  serviceChoices?: ServiceChoice[];
 }
 
 const inputClass =
   "mt-2 w-full min-h-12 border border-[rgba(28,24,19,0.22)] bg-sand px-4 py-3 text-[15px] text-chocolate placeholder:text-muted focus:border-gold";
 
-export function ContactForm({ initialService, fallbackEmail }: ContactFormProps) {
+export function ContactForm({ initialService, fallbackEmail, serviceChoices }: ContactFormProps) {
+  const choices: ServiceChoice[] = serviceChoices ?? SERVICE_OPTIONS.map((option) => ({ value: option, label: option }));
+  const serviceValues = choices.map((choice) => choice.value);
   const [values, setValues] = useState<Values>({
     ...emptyValues,
-    serviceRequired: SERVICE_OPTIONS.includes(initialService as (typeof SERVICE_OPTIONS)[number]) ? (initialService as string) : "",
+    serviceRequired: serviceValues.includes(initialService ?? "") ? (initialService as string) : "",
   });
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [status, setStatus] = useState<Status>("idle");
@@ -69,7 +78,7 @@ export function ContactForm({ initialService, fallbackEmail }: ContactFormProps)
     event.preventDefault();
     if (submittingRef.current) return; // Prevent accidental double submissions.
 
-    const localCheck = validateEnquiry({ ...values, privacyConsent: values.privacyConsent, website_confirm: honeypotRef.current?.value ?? "" });
+    const localCheck = validateEnquiry({ ...values, privacyConsent: values.privacyConsent, website_confirm: honeypotRef.current?.value ?? "" }, serviceValues);
     if (!localCheck.ok) {
       setErrors(localCheck.errors);
       setStatus("idle");
@@ -164,9 +173,9 @@ export function ContactForm({ initialService, fallbackEmail }: ContactFormProps)
       <Field label="What kind of help do you need?" id="serviceRequired" error={errors.serviceRequired} describedBy={describedBy("serviceRequired")}>
         <select id="serviceRequired" name="serviceRequired" required value={values.serviceRequired} onChange={(e) => update("serviceRequired", e.target.value)} className={inputClass} aria-invalid={Boolean(errors.serviceRequired)} aria-describedby={describedBy("serviceRequired")}>
           <option value="">Choose one</option>
-          {SERVICE_OPTIONS.map((option) => (
-            <option key={option} value={option}>
-              {option}
+          {choices.map((choice) => (
+            <option key={choice.value} value={choice.value}>
+              {choice.label}
             </option>
           ))}
         </select>
