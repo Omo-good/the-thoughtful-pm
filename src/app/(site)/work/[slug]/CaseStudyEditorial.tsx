@@ -1,173 +1,235 @@
 import Link from "next/link";
 import type { Project } from "@/data/projects";
-import { ScreenStrip } from "./ScreenStrip";
 
-const label = "text-[11px] font-medium uppercase tracking-[0.3em] text-gold";
-const body = "text-[19px] leading-[1.85] text-[#2B2116]";
-const display = "font-display font-normal leading-[1.1]";
+// Case study layout, as on the approved Case study boards (desktop and mobile).
+// Sections appear only when their content exists, and the "On this page" list follows them.
+const body = "text-[16px] leading-[1.7] text-charcoal md:text-[22px] md:leading-[1.8]";
+const heading = "scroll-mt-28 font-display font-normal leading-[1.1] text-[36px] md:text-[52px]";
+const rule = "border-t border-[rgba(28,24,19,0.36)] pt-4 md:pt-6";
+const frame =
+  "cs-picture relative overflow-hidden rounded-[36px] border-[10px] border-charcoal bg-ivory md:rounded-[44px] md:border-[12px]";
 
-// Case study layout: a full-width hero with the project name set large, a facts strip,
-// numbered sections, and a dark band for challenges.
+const motion = `
+.cs-progress{transform-origin:left;transform:scaleX(0)}
+@keyframes cs-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes cs-reveal{from{clip-path:inset(14% 0 0 0);opacity:.35}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes cs-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion: no-preference){
+  @supports (animation-timeline: view()){
+    .cs-page section{animation:cs-rise linear both;animation-timeline:view();animation-range:entry 0% entry 30%}
+    .cs-picture{animation:cs-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+    .cs-progress{animation:cs-grow linear both;animation-timeline:scroll(root)}
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  .cs-page section,.cs-picture{animation:none!important}
+}
+`;
+
 export function CaseStudyEditorial({ project }: { project: Project; next?: Project | null }) {
   const decisions = project.decisions ?? [];
   const userFields = [
     ["Who", project.users?.who],
     ["Objective", project.users?.objective],
-    ["Measure", project.users?.measure],
+    ["Pilot measure", project.users?.measure],
   ].filter((field): field is [string, string] => Boolean(field[1]));
   const heroSrc = project.hero?.src ?? (project.cover || null);
+  const heroAlt = project.hero?.alt ?? "";
   const facts = [
-    project.status ? { label: "Status", value: project.status } : null,
-    project.platform ? { label: "Platform", value: project.platform } : null,
     project.role ? { label: "My role", value: project.role } : null,
+    project.platform ? { label: "Platform", value: project.platform } : null,
+    project.status ? { label: "Status", value: project.status } : null,
   ].filter((fact): fact is { label: string; value: string } => Boolean(fact));
-  const hasScreens = project.screenshots.length > 0;
+  const shots = project.screenshots;
+
+  const navItems = [
+    project.problem ? ["problem", "The problem"] : null,
+    userFields.length > 0 ? ["who", "Who it is for"] : null,
+    project.points.length > 0 ? ["strategy", "Strategy and scope"] : null,
+    decisions.length > 0 ? ["decisions", "Key decisions"] : null,
+    project.myRole ? ["role", "My role"] : null,
+    project.challenges ? ["challenges", "Challenges"] : null,
+    project.outcome ? ["outcome", "Outcome"] : null,
+    shots.length > 0 ? ["screens", "Product screens"] : null,
+  ].filter((item): item is [string, string] => Boolean(item));
 
   return (
-    <main id="main" className="flex-1 overflow-x-clip bg-ivory text-charcoal">
-      <div className="px-6 pt-10 md:px-[110px] md:pt-[50px]">
-        <Link href="/work" className="text-sm text-gold underline underline-offset-8">
+    <main id="main" className="cs-page flex-1 overflow-x-clip bg-ivory text-charcoal">
+      <style dangerouslySetInnerHTML={{ __html: motion }} />
+      <div className="cs-progress fixed left-0 top-[76px] z-10 h-[3px] w-full bg-gold md:top-[96px]" aria-hidden="true" />
+
+      <div className="px-6 pt-10 md:px-[110px] md:pt-16">
+        <Link href="/work" className="border-b border-[rgba(28,24,19,0.36)] pb-1 text-[14px] text-charcoal">
           All work
         </Link>
       </div>
 
-      <header className="relative mt-8 flex h-[560px] items-end overflow-hidden bg-sand md:h-[880px]">
-        {heroSrc ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={heroSrc} alt={project.hero?.alt ?? ""} className="absolute inset-0 h-full w-full object-cover" />
-            <span className="absolute inset-0 bg-gradient-to-t from-[#1C1813]/85 via-[#1C1813]/30 to-transparent" />
-          </>
-        ) : null}
-        <div className={`relative z-10 px-6 pb-16 md:px-[110px] md:pb-24 ${heroSrc ? "text-ivory" : "text-charcoal"}`}>
-          <p className="inline-block bg-ivory px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal">
-            {project.tag}
-          </p>
-          <h1 className={`mt-6 font-display text-[clamp(4rem,12vw,10.5rem)] font-normal leading-[0.92] tracking-[-0.03em] ${heroSrc ? "text-ivory" : ""}`}>
+      {/* Hero: kicker, name, tagline, buttons and the phone frames. */}
+      <section className="px-6 pt-8 md:grid md:grid-cols-2 md:items-center md:gap-20 md:px-[110px] md:pt-10">
+        <div>
+          <p className="text-[14px] text-gold md:text-[15px]">{project.tag}</p>
+          <h1 className="mt-3 font-display text-[72px] font-normal leading-[0.95] tracking-[-0.01em] md:mt-4 md:text-[128px]">
             {project.name}
           </h1>
-        </div>
-      </header>
-
-      {facts.length > 0 || project.productUrl || project.storeUrl ? (
-        <section className="grid grid-cols-1 border-b border-[rgba(28,24,19,0.14)] bg-sand md:grid-cols-4">
-          {facts.map((fact) => (
-            <div key={fact.label} className="border-b border-[rgba(28,24,19,0.14)] px-6 py-10 md:border-b-0 md:border-r md:px-10 md:py-11">
-              <p className={label}>{fact.label}</p>
-              <p className="mt-3 text-[16px] leading-[1.6] text-[#4A4034]">{fact.value}</p>
-            </div>
-          ))}
+          <p className="mt-6 max-w-[560px] font-display text-[24px] italic leading-[1.35] text-charcoal md:mt-8 md:text-[34px] md:leading-[1.3]">
+            {project.tagline}
+          </p>
           {project.productUrl || project.storeUrl ? (
-            <div className="flex flex-wrap items-start gap-3 px-6 py-10 md:px-10 md:py-11">
+            <div className="mt-8 flex flex-col gap-3 md:mt-10 md:flex-row md:gap-4">
               {project.productUrl ? (
-                <a href={project.productUrl} target="_blank" rel="noopener noreferrer" className="border border-gold px-5 py-3 text-sm font-medium text-gold hover:bg-gold hover:text-ivory">
+                <a
+                  href={project.productUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border border-gold px-5 py-3.5 text-center text-[15px] text-gold hover:bg-gold hover:text-ivory md:px-7 md:py-4"
+                >
                   Visit the product
                 </a>
               ) : null}
               {project.storeUrl ? (
-                <a href={project.storeUrl} target="_blank" rel="noopener noreferrer" className="bg-gold px-5 py-3 text-sm font-medium text-ivory hover:bg-gold-deep">
+                <a
+                  href={project.storeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-gold px-5 py-3.5 text-center text-[15px] font-medium text-ivory hover:bg-gold-deep md:px-7 md:py-4"
+                >
                   Download the app
                 </a>
               ) : null}
             </div>
           ) : null}
-        </section>
-      ) : null}
+        </div>
 
-      {project.tagline ? (
-        <section className="px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={`${display} max-w-[1100px] text-[clamp(1.9rem,3.6vw,3.25rem)] italic text-[#4A4034]`}>{project.tagline}</p>
-        </section>
-      ) : null}
+        <div className="relative mt-12 flex justify-center md:mt-0 md:block md:h-[620px]">
+          <div className={`${frame} aspect-[9/19] w-[240px] md:absolute md:right-0 md:top-0 md:aspect-auto md:h-[520px] md:w-[360px]`}>
+            {heroSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={heroSrc} alt={heroAlt} className="h-full w-full object-cover" />
+            ) : null}
+          </div>
+          {shots[0] ? (
+            <div className={`${frame} hidden md:absolute md:bottom-0 md:left-0 md:block md:h-[420px] md:w-[260px]`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={shots[0].src} alt={shots[0].alt} className="h-full w-full object-cover" />
+            </div>
+          ) : null}
+        </div>
+      </section>
 
-      {project.problem ? (
-        <section id="problem" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={label}>The problem</p>
-          <p className={`${body} mt-8 max-w-[760px]`}>{project.problem}</p>
-        </section>
-      ) : null}
-
-      {userFields.length > 0 ? (
-        <section id="users" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={label}>Who it is for</p>
-          <dl className="mt-10 grid gap-7 md:grid-cols-3">
-            {userFields.map(([text, value]) => (
-              <div key={text} className="flex min-h-[260px] flex-col gap-5 bg-[#EFE6D4] p-8 md:p-10">
-                <dt className={label}>{text}</dt>
-                <dd className={`${display} text-[28px]`}>{value}</dd>
+      {/* Meta row: my role, platform, status. Empty items are dropped. */}
+      {facts.length > 0 ? (
+        <section className="mt-16 border-y border-[rgba(28,24,19,0.36)] px-6 md:mt-[72px] md:px-[110px]">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-5 py-6 text-[14px] md:grid-cols-3 md:gap-0 md:py-0 md:text-[16px]">
+            {facts.map((fact, i) => (
+              <div
+                key={fact.label}
+                className={`md:py-7 ${i > 0 ? "md:border-l md:border-[rgba(28,24,19,0.36)] md:pl-8" : ""} ${i === facts.length - 1 && facts.length % 2 === 1 ? "col-span-2 md:col-span-1" : ""}`}
+              >
+                <dt className="mb-1.5 text-charcoal">{fact.label}</dt>
+                <dd className="m-0 leading-[1.6]">{fact.value}</dd>
               </div>
             ))}
           </dl>
         </section>
       ) : null}
 
-      {project.points.length > 0 ? (
-        <section id="strategy" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={label}>Strategy and scope</p>
-          <ul className="mt-10 grid gap-7 md:grid-cols-3">
-            {project.points.map((point) => (
-              <li key={point} className="border-t border-[rgba(28,24,19,0.18)] pt-8">
-                <p className={`${display} text-[26px]`}>{point}</p>
-              </li>
+      {/* Body: "On this page" on desktop, then the sections. */}
+      <div className="px-6 md:grid md:grid-cols-[200px_1fr] md:gap-20 md:px-[110px]">
+        {navItems.length > 0 ? (
+          <nav aria-label="On this page" className="mt-[120px] hidden self-start text-[14px] leading-[2.2] md:sticky md:top-[120px] md:block">
+            {navItems.map(([id, text], i) => (
+              <a key={id} href={`#${id}`} className={`block ${i === 0 ? "text-gold" : "text-charcoal"} hover:text-gold`}>
+                {text}
+              </a>
             ))}
-          </ul>
-        </section>
-      ) : null}
+          </nav>
+        ) : null}
 
-      {decisions.length > 0 ? (
-        <section id="decisions" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={label}>Key decisions</p>
-          <ol className="mt-10 grid gap-7 md:grid-cols-3">
-            {decisions.map((decision, i) => (
-              <li key={`${i}-${decision.title}`} className="flex flex-col gap-4 border-t-2 border-gold pt-8">
-                <h3 className={`${display} text-[30px] leading-[1.2]`}>{decision.title}</h3>
-                {decision.why ? <p className="text-[16px] leading-[1.75] text-[#4A4034]">{decision.why}</p> : null}
-              </li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
+        <div className="min-w-0 md:col-start-2">
+          {project.problem ? (
+            <section id="problem" className="scroll-mt-28 pt-16 md:pt-[120px]">
+              <h2 className={`${heading} mb-4 md:mb-10`}>The problem</h2>
+              <p className={`${body} max-w-[720px]`}>{project.problem}</p>
+            </section>
+          ) : null}
 
-      {project.myRole || project.roleImage ? (
-        <section id="role" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <div className={`grid gap-16 ${project.roleImage ? "md:grid-cols-2" : ""}`}>
-            <div className="flex flex-col gap-8">
-              <p className={label}>My role</p>
-              {project.myRole ? <p className={body}>{project.myRole}</p> : null}
-            </div>
-            {project.roleImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={project.roleImage.src} alt={project.roleImage.alt} className="block h-auto w-full" />
-            ) : null}
-          </div>
-        </section>
-      ) : null}
+          {userFields.length > 0 ? (
+            <section id="who" className="scroll-mt-28 pt-16 md:pt-[120px]">
+              <h2 className={`${heading} mb-4 md:mb-10`}>Who it is for</h2>
+              <dl className="grid gap-6 md:grid-cols-3 md:gap-12">
+                {userFields.map(([text, value]) => (
+                  <div key={text} className={rule}>
+                    <dt className="mb-2 text-[13px] text-charcoal md:text-[14px]">{text}</dt>
+                    <dd className="m-0 text-[16px] leading-[1.6] md:text-[18px]">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
 
-      {project.challenges ? (
-        <section id="lessons" className="mt-24 scroll-mt-24 bg-[#2B2116] px-6 py-24 text-ivory md:mt-36 md:px-[110px] md:py-36">
-          <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#D4A24C]">Challenges</p>
-          <p className={`${display} mt-8 max-w-[1100px] text-[clamp(1.75rem,3.2vw,3rem)] leading-[1.3]`}>{project.challenges}</p>
-        </section>
-      ) : null}
+          {project.points.length > 0 ? (
+            <section id="strategy" className="scroll-mt-28 pt-16 md:pt-[120px]">
+              <h2 className={`${heading} mb-4 md:mb-10`}>Strategy and scope</h2>
+              <ul className="grid gap-6 md:grid-cols-3 md:gap-12">
+                {project.points.map((point) => (
+                  <li key={point} className={rule}>
+                    <p className="font-display text-[24px] leading-[1.2] md:text-[26px]">{point}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-      {project.outcome ? (
-        <section id="outcome" className="scroll-mt-24 px-6 pt-24 md:px-[110px] md:pt-36">
-          <p className={label}>Outcome</p>
-          <p className="mt-8 font-display text-[clamp(2.25rem,5vw,4.5rem)] italic leading-[1.1] text-gold-deep">{project.outcome}</p>
-        </section>
-      ) : null}
+          {decisions.length > 0 ? (
+            <section id="decisions" className="scroll-mt-28 pt-16 md:grid md:grid-cols-2 md:items-start md:gap-20 md:pt-[120px]">
+              <h2 className={`${heading} mb-4 md:sticky md:top-40 md:mb-0`}>Key decisions</h2>
+              <ol className="mt-4 border-t border-[rgba(28,24,19,0.36)] md:mt-0">
+                {decisions.map((decision, i) => (
+                  <li key={`${i}-${decision.title}`} className="border-b border-[rgba(28,24,19,0.36)] py-6 md:py-8">
+                    <h3 className="font-display text-[24px] leading-[1.25] md:text-[30px] md:leading-[1.2]">{decision.title}</h3>
+                    {decision.why ? <p className="mt-3 text-[15px] leading-[1.6] text-charcoal md:text-[17px] md:leading-[1.7]">{decision.why}</p> : null}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
 
-      {hasScreens ? (
-        <section id="screens" className="scroll-mt-24 pt-24 md:pt-36">
-          <div className="px-6 md:px-[110px]">
-            <p className={label}>Product screens</p>
-          </div>
-          <div className="mt-10 px-6 md:px-[110px]">
-            <ScreenStrip shots={project.screenshots} />
-          </div>
-        </section>
-      ) : null}
+          {project.myRole ? (
+            <section id="role" className="scroll-mt-28 pt-16 md:pt-[120px]">
+              <h2 className={`${heading} mb-4 md:mb-10`}>My role</h2>
+              <p className={`${body} max-w-[720px]`}>{project.myRole}</p>
+            </section>
+          ) : null}
 
+          {project.challenges ? (
+            <section id="challenges" className="scroll-mt-28 pt-16 md:pt-[120px]">
+              <h2 className={`${heading} mb-4 md:mb-10`}>Challenges</h2>
+              <p className={`${body} max-w-[720px]`}>{project.challenges}</p>
+            </section>
+          ) : null}
+
+          {project.outcome ? (
+            <section id="outcome" className="scroll-mt-28 pt-16 pb-16 md:pt-[120px] md:pb-[120px]">
+              <h2 className={`${heading} mb-4 md:mb-10`}>Outcome</h2>
+              <p className={body}>{project.outcome}</p>
+            </section>
+          ) : null}
+
+          {shots.length > 0 ? (
+            <section id="screens" className="scroll-mt-28 pb-16 pt-16 md:pb-[140px] md:pt-[120px]">
+              <h2 className={`${heading} mb-6 md:mb-10`}>Product screens</h2>
+              <div className="grid gap-4 md:grid-cols-3 md:gap-6">
+                {shots.map((shot, i) => (
+                  <div key={`${shot.src}-${i}`} className="cs-picture relative aspect-[9/16] overflow-hidden bg-[#E8D9BE]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={shot.src} alt={shot.alt || `Product screen ${i + 1} of ${shots.length}`} className="h-full w-full object-cover" />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+      </div>
     </main>
   );
 }
