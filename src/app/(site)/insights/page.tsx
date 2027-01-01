@@ -74,7 +74,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
             <EmptyState title="No articles have been published yet.">
               <p>Check back soon, or start a conversation about your product in the meantime.</p>
               <Link href="/contact" className="mt-4 inline-block font-medium text-teal hover:underline">
-                Start a Conversation →
+                Start a Conversation
               </Link>
             </EmptyState>
           </div>
@@ -87,7 +87,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                   <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[rgba(28,24,19,0.84)] to-transparent" />
                   <div className="absolute inset-x-6 bottom-8 text-ivory md:inset-x-16 md:bottom-14">
                     <p className="inline-block bg-ivory px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal">
-                      Featured · {insightCategoryName(featured)}
+                      {insightCategoryName(featured)}
                     </p>
                     <h2 id="featured-article" className="mt-6 max-w-[900px] font-display text-[clamp(2.25rem,5vw,4.75rem)] font-normal leading-[1.04] text-ivory">
                       <Link href={`/insights/${featured.slug}`} className="text-ivory hover:underline">
@@ -97,7 +97,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                     {featured.excerpt ? <p className="mt-5 max-w-[640px] text-lg leading-[1.6] text-ivory/90">{featured.excerpt}</p> : null}
                     <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ivory/90">
                       <Link href={`/insights/${featured.slug}`} className="font-medium text-ivory underline underline-offset-8">
-                        Read article →
+                        Read article
                       </Link>
                       <span>
                         <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt)}</time> · {featured.readingTime} min read
@@ -108,7 +108,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
               ) : (
                 <article aria-labelledby="featured-article" className="mt-14 grid gap-6 border-t border-[rgba(28,24,19,0.18)] pt-10 md:grid-cols-5">
                   <div className="flex flex-col gap-4 md:col-span-3">
-                    <p className="eyebrow">Featured · {insightCategoryName(featured)}</p>
+                    <p className="eyebrow">{insightCategoryName(featured)}</p>
                     <h2 id="featured-article" className="text-4xl">
                       <Link href={`/insights/${featured.slug}`} className="hover:text-teal">
                         {featured.title}
@@ -216,7 +216,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
               <nav aria-label="Pagination" className="mt-16 flex items-center justify-between gap-4 text-sm">
                 {currentPage > 1 ? (
                   <Link href={buildHref({ q, category: requestedCategory, page: currentPage - 1 })} className="min-h-11 inline-flex items-center text-teal hover:underline">
-                    ← Previous
+                    Previous
                   </Link>
                 ) : (
                   <span />
@@ -226,7 +226,7 @@ async function InsightsResults({ searchParams }: { searchParams: SearchParams })
                 </span>
                 {currentPage < pageCount ? (
                   <Link href={buildHref({ q, category: requestedCategory, page: currentPage + 1 })} className="min-h-11 inline-flex items-center text-teal hover:underline">
-                    Next →
+                    Next
                   </Link>
                 ) : (
                   <span />

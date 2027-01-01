@@ -63,7 +63,7 @@ export default async function InsightArticlePage({ params }: { params: Params })
       <article aria-labelledby="article-title" className="px-6 pb-20 pt-12 md:px-[110px] md:pt-[50px]">
         <div className="flex items-center justify-between gap-6 pb-7 text-sm text-[#4A4034]">
           <Link href="/insights" className="text-gold underline underline-offset-8">
-            ← All insights
+            All insights
           </Link>
           <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">{insightCategoryName(article)}</span>
         </div>
@@ -152,7 +152,7 @@ export default async function InsightArticlePage({ params }: { params: Params })
               Keep reading
             </h2>
             <Link href="/insights" className="text-gold underline underline-offset-8">
-              All insights →
+              All insights
             </Link>
           </div>
           <div className="mt-11 grid gap-7 md:grid-cols-3">
