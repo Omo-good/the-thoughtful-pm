@@ -11,7 +11,10 @@ const frame =
 
 const motion = `
 .cs-progress{transform-origin:left;transform:scaleX(0)}
+.cs-phone::before{content:"";position:absolute;top:14px;left:50%;width:88px;height:24px;margin-left:-44px;border-radius:14px;background:#1c1813;z-index:2}
 @keyframes cs-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes cs-title-rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes cs-fade{from{opacity:0}to{opacity:1}}
 @keyframes cs-reveal{from{clip-path:inset(14% 0 0 0);opacity:.35}to{clip-path:inset(0 0 0 0);opacity:1}}
 @keyframes cs-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion: no-preference){
@@ -20,9 +23,15 @@ const motion = `
     .cs-picture{animation:cs-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
     .cs-progress{animation:cs-grow linear both;animation-timeline:scroll(root)}
   }
+  .cs-title{animation:cs-title-rise .65s cubic-bezier(.2,.7,.2,1) .15s both}
+  .cs-kicker,.cs-deck,.cs-meta{animation:cs-fade .6s ease both}
+  .cs-deck{animation-delay:.4s}
+  .cs-meta{animation-delay:.8s}
+  .cs-picture{transition:scale .3s ease}
+  .cs-picture:hover{scale:1.02}
 }
 @media (prefers-reduced-motion: reduce){
-  .cs-page section,.cs-picture{animation:none!important}
+  .cs-page section,.cs-picture,.cs-title,.cs-kicker,.cs-deck,.cs-meta{animation:none!important}
 }
 `;
 
@@ -67,11 +76,11 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
       {/* Hero: kicker, name, tagline, buttons and the phone frames. */}
       <section className="px-6 pt-8 md:grid md:grid-cols-2 md:items-center md:gap-20 md:px-[110px] md:pt-10">
         <div>
-          <p className="text-[14px] text-gold md:text-[15px]">{project.tag}</p>
-          <h1 className="mt-3 font-display text-[72px] font-normal leading-[0.95] tracking-[-0.01em] md:mt-4 md:text-[128px]">
+          <p className="cs-kicker text-[14px] text-gold md:text-[15px]">{project.tag}</p>
+          <h1 className="cs-title mt-3 font-display text-[72px] font-normal leading-[0.95] tracking-[-0.01em] md:mt-4 md:text-[128px]">
             {project.name}
           </h1>
-          <p className="mt-6 max-w-[560px] font-display text-[24px] italic leading-[1.35] text-charcoal md:mt-8 md:text-[34px] md:leading-[1.3]">
+          <p className="cs-deck mt-6 max-w-[560px] font-display text-[24px] italic leading-[1.35] text-charcoal md:mt-8 md:text-[34px] md:leading-[1.3]">
             {project.tagline}
           </p>
           {project.productUrl || project.storeUrl ? (
@@ -101,25 +110,25 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
         </div>
 
         <div className="relative mt-12 flex justify-center md:mt-0 md:block md:h-[620px]">
-          <div className={`${frame} aspect-[9/19] w-[240px] md:absolute md:right-0 md:top-0 md:aspect-auto md:h-[520px] md:w-[360px]`}>
+          <div className={`${frame} cs-phone aspect-[9/19] w-[240px] md:absolute md:right-0 md:top-0 md:aspect-auto md:h-[520px] md:w-[360px]`}>
             {heroSrc ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={heroSrc} alt={heroAlt} className="h-full w-full object-cover" />
             ) : null}
           </div>
-          {shots[0] ? (
-            <div className={`${frame} hidden md:absolute md:bottom-0 md:left-0 md:block md:h-[420px] md:w-[260px]`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+          <div className={`${frame} cs-phone hidden md:absolute md:bottom-0 md:left-0 md:block md:h-[420px] md:w-[260px]`}>
+            {shots[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element
               <img src={shots[0].src} alt={shots[0].alt} className="h-full w-full object-cover" />
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </div>
       </section>
 
       {/* Meta row: my role, platform, status. Empty items are dropped. */}
       {facts.length > 0 ? (
         <section className="mt-16 border-y border-[rgba(28,24,19,0.36)] px-6 md:mt-[72px] md:px-[110px]">
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-5 py-6 text-[14px] md:grid-cols-3 md:gap-0 md:py-0 md:text-[16px]">
+          <dl className="cs-meta grid grid-cols-2 gap-x-4 gap-y-5 py-6 text-[14px] md:grid-cols-3 md:gap-0 md:py-0 md:text-[16px]">
             {facts.map((fact, i) => (
               <div
                 key={fact.label}
