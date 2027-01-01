@@ -13,7 +13,7 @@ const footerLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-gold/40 bg-paper">
+    <footer className="mt-24 border-t border-[rgba(28,24,19,0.36)] bg-ivory">
       <div className="mx-auto flex max-w-7xl flex-col gap-10 px-5 py-14 sm:px-8 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="font-display text-3xl text-charcoal">{siteConfig.brandName}</p>
@@ -37,7 +37,7 @@ export function SiteFooter() {
           <SocialLinks />
         </div>
       </div>
-      <div className="border-t border-gold/30">
+      <div className="border-t border-[rgba(28,24,19,0.18)]">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-sm text-muted sm:px-8">
           <p>
             © <CopyrightYear /> {siteConfig.professionalName}. All rights reserved.
