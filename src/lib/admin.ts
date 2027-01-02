@@ -87,7 +87,7 @@ const UPDATABLE: Record<string, string[]> = {
     "name", "tagline", "category", "platform", "role", "status", "status_note", "featured", "sort_order",
     "cover_url", "cover_alt", "hero_url", "hero_alt", "role_image_url", "seo_description", "problem",
     "users", "my_role", "decisions", "challenges", "outcome", "product_url", "store_url", "highlights",
-    "screenshots", "published",
+    "screenshots", "published", "strategy", "written_sections",
   ],
   services: [
     "name", "short_name", "target_customer", "problem", "deliverables", "price_ngn", "price_usd", "price_unit",

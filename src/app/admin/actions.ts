@@ -178,6 +178,10 @@ export async function saveProject(formData: FormData) {
     product_url: safeLink(formData.get("product_url")),
     store_url: safeLink(formData.get("store_url")),
     highlights: lines(formData.get("highlights")),
+    strategy: String(formData.get("strategy") ?? "").trim() || null,
+    written_sections: formData.getAll("written").map(String).join(",") || null,
+    // "Set live" turns the site on; otherwise the Live toggle is saved as it stands.
+    published: formData.get("published") === "on" || formData.get("set_live") === "1",
   };
 
   const saved = await updateRow("projects", "slug", slug, body).then(() => true, () => false);
