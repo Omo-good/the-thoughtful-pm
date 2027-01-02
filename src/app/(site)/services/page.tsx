@@ -79,7 +79,7 @@ export default async function ServicesPage() {
       </section>
 
       {/* Closing: the same boxed panel as the homepage and About. */}
-      <section className="mx-6 mt-20 flex flex-col items-start gap-8 border border-[rgba(28,24,19,0.36)] p-8 md:mx-[110px] md:mt-[120px] md:flex-row md:items-center md:justify-between md:gap-16 md:p-[60px]">
+      <section className="mx-6 mt-20 flex flex-col items-start gap-8 border border-[rgba(28,24,19,0.36)] p-8 md:mx-[110px] md:mt-[120px] mb-20 md:mb-[120px] md:flex-row md:items-center md:justify-between md:gap-16 md:p-[60px]">
         <div className="flex min-w-0 flex-col gap-5 md:flex-1">
           <h2 className="font-display text-[32px] font-normal leading-[1.15] md:text-[52px] md:leading-[1.1]">Have something worth building?</h2>
           <p className="max-w-[640px] text-base leading-[1.6] text-[#4A4034] md:text-lg">
