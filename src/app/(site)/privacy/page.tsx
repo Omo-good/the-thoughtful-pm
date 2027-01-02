@@ -16,7 +16,7 @@ const body = "mt-4 text-[17px] leading-[1.8] text-[#4A4034]";
 export default function PrivacyPage() {
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
-      <article aria-labelledby="privacy-title" className="px-6 pb-24 pt-16 md:px-[110px] md:pt-[90px]">
+      <article aria-labelledby="privacy-title" className="px-6 pt-16 md:px-[110px] md:pt-[90px]">
         <h1 id="privacy-title" className="mt-6 font-display text-[clamp(2.75rem,6vw,5.5rem)] font-normal leading-[1.04]">
           Privacy policy
         </h1>
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
           <section className="border-b border-[rgba(28,24,19,0.14)] py-10">
             <p className={label}>Sharing your information</p>
             <p className={body}>
-              Enquiries are stored in the website's database, which is hosted by Hostinger, and sent to me by email.
+              Enquiries are stored in the website&apos;s database, which is hosted by Hostinger, and sent to me by email.
             </p>
             <p className={body}>I do not sell your personal information.</p>
           </section>
@@ -75,19 +75,27 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <section className="py-10">
-            <p className={label}>Questions about this policy?</p>
-            <p className={body}>
-              If you have any questions about this Privacy Policy or how your information is handled, contact me at{" "}
-              {siteConfig.email ? (
-                <a href={`mailto:${siteConfig.email}`} className="text-gold underline underline-offset-4">
-                  {siteConfig.email}
-                </a>
-              ) : (
-                "the contact form"
-              )}
-              .
-            </p>
+          {/* Matches the privacy board: a gold-outlined panel, with space above the footer. */}
+          <section className="mb-20 mt-8 grid gap-3 rounded-xl border border-gold p-6 md:mb-[120px] md:mt-14 md:grid-cols-[auto_1fr] md:items-center md:gap-10 md:px-12 md:py-10">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9a6b2f" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="md:h-10 md:w-10">
+              <rect x="3" y="5" width="18" height="14" rx="1" />
+              <path d="M3.5 6l8.5 7 8.5-7" />
+            </svg>
+            <div className="grid gap-2.5 md:gap-2.5">
+              <p className="font-display text-[22px] font-normal leading-tight text-charcoal md:text-[28px]">Questions about this policy?</p>
+              <p className="text-[15px] leading-[1.6] text-charcoal md:text-[17px]">
+                <span className="md:hidden">Contact me at </span>
+                <span className="hidden md:inline">If you have any questions about this Privacy Policy or how your information is handled, contact me at </span>
+                {siteConfig.email ? (
+                  <a href={`mailto:${siteConfig.email}`} className="text-gold-deep underline underline-offset-4">
+                    {siteConfig.email}
+                  </a>
+                ) : (
+                  "the contact form"
+                )}
+                .
+              </p>
+            </div>
           </section>
         </div>
       </article>
