@@ -77,11 +77,11 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
       content: (
         <>
           <h2 className={h2}>Who it is for</h2>
-          <dl className="grid gap-6 md:grid-cols-3 md:gap-12">
+          <dl className="grid gap-6 md:grid-cols-3">
             {userFields.map(([text, value]) => (
-              <div key={text} className={rule}>
-                <dt className="mb-2 text-[13px] text-charcoal md:text-[14px]">{text}</dt>
-                <dd className="m-0 text-[16px] leading-[1.6] md:text-[18px]">{value}</dd>
+              <div key={text} className="flex flex-col gap-4 border border-[rgba(28,24,19,0.36)] p-8 md:min-h-[260px] md:p-10">
+                <dt className="text-[14px] text-gold">{text}</dt>
+                <dd className="m-0 text-[16px] leading-[1.8] text-[#4A4034] md:text-[18px]">{value}</dd>
               </div>
             ))}
           </dl>
@@ -114,14 +114,14 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
       content: (
         <>
           <h2 className={h2}>Key decisions</h2>
-          <ol className="border-t border-[rgba(28,24,19,0.36)]">
+          <div className="border-t border-[rgba(28,24,19,0.36)]">
             {decisions.map((decision, i) => (
-              <li key={`${i}-${decision.title}`} className="border-b border-[rgba(28,24,19,0.36)] py-6 md:py-8">
-                <h3 className="font-display text-[24px] leading-[1.25] md:text-[30px] md:leading-[1.2]">{decision.title}</h3>
-                {decision.why ? <p className="mt-3 text-[15px] leading-[1.6] text-charcoal md:text-[17px] md:leading-[1.7]">{decision.why}</p> : null}
-              </li>
+              <div key={`${i}-${decision.title}`} className="grid gap-4 border-b border-[rgba(28,24,19,0.36)] py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-16 md:py-10">
+                <h3 className="font-display text-[26px] leading-[1.2] md:text-[32px] md:leading-[1.15]">{decision.title}</h3>
+                {decision.why ? <p className="text-[16px] leading-[1.8] text-[#4A4034] md:pt-2 md:text-[17px]">{decision.why}</p> : null}
+              </div>
             ))}
-          </ol>
+          </div>
         </>
       ),
     });
