@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { requireToken } from "@/lib/admin";
 import { query } from "@/lib/db";
-import { money, isOverdue, todayIso } from "@/lib/workspace";
+import { money, isOverdue } from "@/lib/workspace";
 import { inRange, resolveRange } from "@/lib/insights";
-import { Badge, PageHead, card, label, muted } from "./ui";
 
 type Count = { status: string; n: number };
 type Open = { id: number; currency: string; amount: string; status: string; due_date: Date | null; paid: string | number };
@@ -15,38 +14,45 @@ function sumOf(rows: Count[], statuses: string[]): number {
 }
 
 /** Money is always shown per currency. NGN and USD are never added together. */
-function perCurrency(rows: { currency: string; total: number }[]): { currency: string; total: number }[] {
+function perCurrency(rows: Record<string, number>): { currency: string; total: number }[] {
   const order = ["NGN", "USD"];
-  return [...rows].sort((a, b) => order.indexOf(a.currency) - order.indexOf(b.currency));
+  return Object.entries(rows)
+    .map(([currency, total]) => ({ currency, total }))
+    .sort((a, b) => order.indexOf(a.currency) - order.indexOf(b.currency));
 }
 
-export default async function AdminDashboard() {
-  await requireToken();
-  const month = resolveRange({ period: "month" });
-  const paidMonth = inRange(month, "p.paid_on", "date");
+/* Periods the board offers. Custom opens the reports page, where a date range can be chosen. */
+const periods = [
+  { key: "month", label: "This month" },
+  { key: "year", label: "This year" },
+];
 
-  const [enq, notify, prop, eng, inv, clients, openInv, pendingPay, revMonth, projects, services, settings] = await Promise.all([
+const cardBase = "flex flex-col gap-1.5 rounded-[10px] border border-[rgba(28,24,19,0.36)] bg-ivory p-3 md:p-[18px]";
+const panel = "flex flex-col gap-3 rounded-[10px] border border-[rgba(28,24,19,0.36)] bg-ivory p-4 md:p-5";
+
+export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+  await requireToken();
+  const sp = await searchParams;
+  const period = sp.period === "year" ? "year" : "month";
+  const range = resolveRange({ period });
+  const yearRange = resolveRange({ period: "year" });
+  const paidInPeriod = inRange(range, "p.paid_on", "date");
+  const enquiredThisYear = inRange(yearRange, "created_at", "datetime");
+
+  const [enq, enqYear, notify, prop, eng, openInv, pendingPay, revenue] = await Promise.all([
     query<Count>("SELECT status, COUNT(*) AS n FROM enquiries GROUP BY status"),
+    query<{ n: number }>(`SELECT COUNT(*) AS n FROM enquiries WHERE 1 = 1${enquiredThisYear.sql}`, enquiredThisYear.params),
     query<{ n: number }>("SELECT COUNT(*) AS n FROM enquiries WHERE notify_status <> 'sent'"),
     query<Count & { sent: string | number }>("SELECT status, COUNT(*) AS n, SUM(sent_at IS NOT NULL) AS sent FROM proposals GROUP BY status"),
     query<Count>("SELECT status, COUNT(*) AS n FROM engagements GROUP BY status"),
-    query<Count>("SELECT status, COUNT(*) AS n FROM invoices GROUP BY status"),
-    query<{ n: number }>("SELECT COUNT(*) AS n FROM clients"),
     query<Open>(
       `SELECT i.id, i.currency, i.amount, i.status, i.due_date,
               COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.invoice_id = i.id AND p.status = 'Verified'), 0) AS paid
        FROM invoices i WHERE i.status IN ('Issued', 'Partially Paid')`,
     ),
     query<{ n: number }>("SELECT COUNT(*) AS n FROM payments WHERE status = 'Pending Verification'"),
-    query<Money>(`SELECT p.currency, COALESCE(SUM(p.amount), 0) AS total FROM payments p WHERE p.status = 'Verified'${paidMonth.sql} GROUP BY p.currency`, paidMonth.params),
-    query<{ published: boolean; cover_url: string | null }>("SELECT published, cover_url FROM projects"),
-    query<{ visible: boolean }>("SELECT visible FROM services"),
-    query<{ display_name: string }>("SELECT display_name FROM site_settings WHERE id = 1"),
+    query<Money>(`SELECT p.currency, COALESCE(SUM(p.amount), 0) AS total FROM payments p WHERE p.status = 'Verified'${paidInPeriod.sql} GROUP BY p.currency`, paidInPeriod.params),
   ]);
-
-  const firstName = settings[0]?.display_name?.split(" ")[0] || "there";
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Africa/Lagos" }).format(new Date()));
-  const greeting = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
 
   // Open invoices: outstanding balance per currency, and the overdue subset.
   const outstanding: Record<string, number> = {};
@@ -60,119 +66,109 @@ export default async function AdminDashboard() {
       overdueCount += 1;
     }
   }
+  const overdueNote = perCurrency(overdue).map((r) => money(r.total, r.currency)).join(" · ");
 
   const newEnquiries = sumOf(enq, ["New"]);
-  const openEnquiries = sumOf(enq, ["New", "Under Review", "Contacted"]);
   const proposalsSent = prop.reduce((s, r) => s + Number(r.sent), 0);
-  const acceptancePending = sumOf(prop, ["Acceptance Pending Verification"]);
   const accepted = sumOf(prop, ["Accepted"]);
-  const engagementCount = (s: string) => sumOf(eng, [s]);
-  const activeEng = engagementCount("Active");
-  const completedEng = engagementCount("Completed");
-
-  // Workflow track: each stage shows how many records are there now and links to its list.
-  const track = [
-    { label: "Enquiry", n: openEnquiries, href: "/admin/enquiries" },
-    { label: "Qualified", n: sumOf(enq, ["Qualified"]), href: "/admin/enquiries" },
-    { label: "Proposal", n: proposalsSent, href: "/admin/proposals" },
-    { label: "Accepted", n: accepted, href: "/admin/proposals" },
-    { label: "Client", n: clients[0]?.n ?? 0, href: "/admin/clients" },
-    { label: "Engagement", n: eng.reduce((s, r) => s + Number(r.n), 0), href: "/admin/engagements" },
-    { label: "Invoice", n: sumOf(inv, ["Issued", "Partially Paid", "Paid"]), href: "/admin/invoices" },
-    { label: "Paid", n: sumOf(inv, ["Paid"]), href: "/admin/invoices" },
-    { label: "Onboarding", n: engagementCount("Onboarding"), href: "/admin/engagements" },
-    { label: "Ready", n: engagementCount("Ready to Start"), href: "/admin/engagements" },
-    { label: "Active", n: activeEng, href: "/admin/engagements" },
-    { label: "Completed", n: completedEng, href: "/admin/engagements" },
-  ];
+  const acceptancePending = sumOf(prop, ["Acceptance Pending Verification"]);
+  const activeEng = sumOf(eng, ["Active"]);
+  const completedEng = sumOf(eng, ["Completed"]);
+  const alertsNotSent = notify[0]?.n ?? 0;
+  const paymentsPending = pendingPay[0]?.n ?? 0;
 
   const attention = [
-    { label: "New enquiries", n: newEnquiries, href: "/admin/enquiries" },
-    { label: "Enquiry alerts not sent", n: notify[0]?.n ?? 0, href: "/admin/enquiries" },
-    { label: "Proposals awaiting acceptance verification", n: acceptancePending, href: "/admin/proposals" },
-    { label: "Overdue invoices", n: overdueCount, href: "/admin/invoices" },
-    { label: "Payments pending verification", n: pendingPay[0]?.n ?? 0, href: "/admin/payments" },
-  ];
+    { n: newEnquiries, text: `${newEnquiries} ${newEnquiries === 1 ? "enquiry is" : "enquiries are"} still New`, action: "Review", href: "/admin/enquiries", tone: "text-gold" },
+    { n: acceptancePending, text: `${acceptancePending} ${acceptancePending === 1 ? "acceptance" : "acceptances"} waiting to verify`, action: "Verify", href: "/admin/proposals", tone: "text-gold" },
+    { n: paymentsPending, text: `${paymentsPending} ${paymentsPending === 1 ? "payment" : "payments"} pending`, action: "Verify", href: "/admin/payments", tone: "text-gold" },
+    { n: alertsNotSent, text: `${alertsNotSent} enquiry ${alertsNotSent === 1 ? "alert" : "alerts"} not sent`, action: "Resend", href: "/admin/enquiries", tone: "text-gold-deep" },
+    { n: overdueCount, text: `${overdueCount} ${overdueCount === 1 ? "invoice is" : "invoices are"} overdue`, action: "Open", href: "/admin/invoices", tone: "text-gold-deep" },
+  ].filter((a) => a.n > 0);
 
-  const live = projects.filter((p) => p.published).length;
-  const coversMissing = projects.filter((p) => !p.cover_url).length;
-  const servicesOnPage = services.filter((s) => s.visible).length;
-  const moneyRows = (rows: Record<string, number>) => perCurrency(Object.entries(rows).map(([currency, total]) => ({ currency, total })));
+  const periodLabel = period === "year" ? "this year" : "this month";
+  const revenueRows = perCurrency(Object.fromEntries(revenue.map((r) => [r.currency, Number(r.total)])));
 
   return (
     <>
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <PageHead kickerText="Back office" title={`Good ${greeting}, ${firstName}`} />
-        <Link href="/admin/enquiries" className="inline-flex h-11 items-center bg-gold px-[22px] text-sm font-medium text-ivory hover:bg-gold-deep">
-          Open enquiries
-        </Link>
+      <header className="hidden flex-col gap-4 md:flex md:flex-row md:items-end md:justify-between">
+        <div>
+          <span className="text-[11px] font-semibold tracking-[0.2em] text-gold">Overview</span>
+          <h1 className="mt-1.5 font-display text-[40px] font-normal leading-[1.1]">Dashboard</h1>
+        </div>
+        <nav aria-label="Period" className="flex gap-1.5 rounded-lg bg-ivory p-1 text-[13px]">
+          {periods.map((p) => (
+            <Link
+              key={p.key}
+              href={`/admin?period=${p.key}`}
+              aria-current={period === p.key ? "true" : undefined}
+              className={`rounded-md px-3 py-1.5 ${period === p.key ? "border border-[rgba(28,24,19,0.36)] font-medium" : "text-charcoal hover:text-gold-deep"}`}
+            >
+              {p.label}
+            </Link>
+          ))}
+          <Link href="/admin/reports" className="rounded-md px-3 py-1.5 text-charcoal hover:text-gold-deep">
+            Custom
+          </Link>
+        </nav>
+      </header>
+
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3.5">
+        <div className={cardBase}>
+          <span className="text-[12px] text-charcoal">New enquiries</span>
+          <span className="text-[24px] md:text-[30px] font-semibold leading-none">{newEnquiries}</span>
+          <span className="text-[12px] text-charcoal">of {enqYear[0]?.n ?? 0} this year</span>
+        </div>
+        <div className={`${cardBase} hidden md:flex`}>
+          <span className="text-[12px] text-charcoal">Proposals sent</span>
+          <span className="text-[24px] md:text-[30px] font-semibold leading-none">{proposalsSent}</span>
+          <span className="text-[12px] text-charcoal">{accepted} accepted</span>
+        </div>
+        <div className={`${cardBase} hidden md:flex`}>
+          <span className="text-[12px] text-charcoal">Active engagements</span>
+          <span className="text-[24px] md:text-[30px] font-semibold leading-none">{activeEng}</span>
+          <span className="text-[12px] text-charcoal">{completedEng} completed</span>
+        </div>
+        <div className={`${cardBase} border-l-[3px] border-l-gold-deep`}>
+          <span className="text-[12px] text-charcoal">Overdue invoices</span>
+          <span className="text-[24px] md:text-[30px] font-semibold leading-none text-gold-deep">{overdueCount}</span>
+          <span className="text-[12px] text-charcoal">{overdueNote ? `${overdueNote} outstanding` : "Nothing overdue"}</span>
+        </div>
       </div>
 
-      {/* Workflow track: where each enquiry and engagement sits, from first contact to completion. */}
-      <section className={card}>
-        <h2 className="font-display text-[22px] font-normal">Workflow</h2>
-        <ol className="flex gap-2 overflow-x-auto pb-2">
-          {track.map((s, idx) => (
-            <li key={s.label} className="flex shrink-0 items-center gap-2">
-              <Link href={s.href} className="flex min-w-[108px] flex-col border border-[#DCCDB2] bg-ivory px-3 py-2 hover:border-gold">
-                <span className={label}>{s.label}</span>
-                <span className="font-display text-[26px] leading-none">{s.n}</span>
-              </Link>
-              {idx < track.length - 1 ? <span aria-hidden="true" className="text-[#A89C88]">→</span> : null}
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className={card}>
-        <h2 className="font-display text-[22px] font-normal">Needs attention</h2>
-        <ul className="flex flex-col divide-y divide-[#EFE6D6]">
-          {attention.map((a) => (
-            <li key={a.label} className="flex items-center justify-between gap-4 py-3 text-[15px]">
-              <Link href={a.href} className="text-gold underline underline-offset-4">{a.label}</Link>
-              {a.n > 0 ? <Badge tone="terra">{a.n}</Badge> : <span className={muted}>None</span>}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <div className={card}><span className="font-display text-[40px] leading-none">{newEnquiries}</span><span className={muted}>New enquiries</span></div>
-        <div className={card}><span className="font-display text-[40px] leading-none">{proposalsSent}</span><span className={muted}>Proposals sent</span></div>
-        <div className={card}><span className="font-display text-[40px] leading-none">{accepted}</span><span className={muted}>Proposals accepted</span></div>
-        <div className={card}><span className="font-display text-[40px] leading-none">{activeEng}</span><span className={muted}>Active engagements · {completedEng} completed</span></div>
-      </div>
-
-      <div className="grid gap-5 md:grid-cols-3">
-        <section className={card}>
-          <h2 className="font-display text-[20px] font-normal">Outstanding</h2>
-          {moneyRows(outstanding).length === 0 ? <p className={muted}>Nothing owed.</p> : moneyRows(outstanding).map((r) => (
-            <p key={r.currency} className="text-[15px]">{money(r.total, r.currency)} <span className={muted}>{r.currency}</span></p>
-          ))}
-          <Link href="/admin/invoices" className="text-sm text-gold underline underline-offset-4">View invoices</Link>
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-3.5">
+        <section className={panel}>
+          <h2 className="text-[11px] font-semibold md:font-display md:text-[22px] md:font-normal">Needs attention</h2>
+          {attention.length === 0 ? (
+            <p className="border-t border-[rgba(28,24,19,0.36)] pt-3 text-sm text-charcoal">Nothing needs attention right now.</p>
+          ) : (
+            <ul className="flex flex-col">
+              {attention.map((a) => (
+                <li key={a.text} className="flex items-center justify-between gap-4 border-t border-[rgba(28,24,19,0.36)] py-3 text-sm">
+                  <span>{a.text}</span>
+                  <Link href={a.href} className={`shrink-0 text-[12px] font-semibold ${a.tone}`}>
+                    {a.action}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
-        <section className={card}>
-          <h2 className="font-display text-[20px] font-normal">Overdue</h2>
-          {moneyRows(overdue).length === 0 ? <p className={muted}>No overdue invoices.</p> : moneyRows(overdue).map((r) => (
-            <p key={r.currency} className="text-[15px] text-[#8A3B2E]">{money(r.total, r.currency)} <span className={muted}>{r.currency}</span></p>
-          ))}
-        </section>
-        <section className={card}>
-          <h2 className="font-display text-[20px] font-normal">Received this month</h2>
-          {revMonth.length === 0 ? <p className={muted}>No verified payments yet this month.</p> : revMonth.map((r) => (
-            <p key={r.currency} className="text-[15px]">{money(r.total, r.currency)} <span className={muted}>{r.currency}</span></p>
-          ))}
-          <Link href="/admin/reports?period=month" className="text-sm text-gold underline underline-offset-4">Open reports</Link>
+
+        <section className={panel}>
+          <h2 className="text-[11px] font-semibold md:font-display md:text-[22px] md:font-normal">Revenue</h2>
+          {revenueRows.length === 0 ? (
+            <p className="text-sm text-charcoal">No verified payments {periodLabel}.</p>
+          ) : (
+            revenueRows.map((r) => (
+              <div key={r.currency} className="flex flex-col gap-1">
+                <span className="text-[12px] text-charcoal">{r.currency} received {periodLabel}</span>
+                <span className="text-[14px] font-semibold md:text-[26px]">{money(r.total, r.currency)}</span>
+              </div>
+            ))
+          )}
+          <p className="border-t border-[rgba(28,24,19,0.36)] pt-3 text-[12px] leading-[1.5] text-charcoal">NGN and USD are shown separately and never combined.</p>
         </section>
       </div>
-
-      <section className={card}>
-        <h2 className="font-display text-[20px] font-normal">Website</h2>
-        <p className={muted}>
-          {live} live projects · {projects.length - live} drafts · {coversMissing} covers missing · {services.length - servicesOnPage} services hidden from the page
-        </p>
-        <p className={`${muted} text-xs`}>Today is {todayIso()} in Lagos.</p>
-      </section>
     </>
   );
 }
