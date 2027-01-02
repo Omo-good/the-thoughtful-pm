@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/data/site-config";
+import { getSiteContent } from "@/lib/site-content";
 
 export const metadata: Metadata = buildMetadata({
   title: "Privacy Policy",
@@ -110,7 +111,8 @@ const sections: { title: string; icon: React.ReactNode; paragraphs: string[] }[]
 ];
 
 // Wording from the approved Privacy board. The general wording should be checked before the policy goes live.
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const content = await getSiteContent();
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
       <article aria-labelledby="privacy-title" className="px-6 pt-10 md:px-[110px] md:pt-[90px]">
@@ -121,7 +123,7 @@ export default function PrivacyPage() {
           <p className="mt-5 max-w-[620px] text-[16px] leading-[1.6] text-charcoal md:text-[19px]">
             Your privacy matters. This page explains how The Thoughtful PM collects, uses and protects information you share when you visit this website or contact me.
           </p>
-          <p className="mt-3.5 text-[13px] text-[rgba(28,24,19,0.72)] md:text-[14px]">Last updated 26 November 2026</p>
+          <p className="mt-3.5 text-[13px] text-[rgba(28,24,19,0.72)] md:text-[14px]">Last updated {content.privacy_updated}</p>
         </section>
 
         <hr className="mb-2 border-0 border-t border-[rgba(28,24,19,0.36)]" />

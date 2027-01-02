@@ -24,10 +24,10 @@ function InstagramIcon() {
 }
 
 /** Renders only configured links. Returns null when nothing is configured (PRD §6.7). */
-export function SocialLinks({ className = "" }: { className?: string }) {
+export function SocialLinks({ className = "", linkedin, instagram }: { className?: string; linkedin?: string | null; instagram?: string | null }) {
   const links = [
-    { label: "LinkedIn", href: siteConfig.linkedinUrl ?? LINKEDIN_FALLBACK, icon: <LinkedInIcon /> },
-    { label: "Instagram", href: siteConfig.instagramUrl ?? INSTAGRAM_FALLBACK, icon: <InstagramIcon /> },
+    { label: "LinkedIn", href: linkedin ?? siteConfig.linkedinUrl ?? LINKEDIN_FALLBACK, icon: <LinkedInIcon /> },
+    { label: "Instagram", href: instagram ?? siteConfig.instagramUrl ?? INSTAGRAM_FALLBACK, icon: <InstagramIcon /> },
   ].filter((link): link is { label: string; href: string; icon: ReactElement } => link !== null);
   if (links.length === 0) return null;
   return (
