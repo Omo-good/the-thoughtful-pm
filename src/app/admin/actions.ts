@@ -226,24 +226,24 @@ export async function saveSettings(formData: FormData) {
 export async function saveService(formData: FormData) {
   await requireToken();
   const slug = String(formData.get("slug") ?? "");
-  const deliverables = lines(formData.get("deliverables"));
+  const text = (key: string) => String(formData.get(key) ?? "").trim();
+  // Only the fields on the Edit service screen are written. Prices, button label, enquiry value, duration and
+  // note are not on that screen, so they keep their stored values.
   const body = {
-    name: String(formData.get("name") ?? "").trim(),
-    short_name: String(formData.get("short_name") ?? "").trim(),
-    target_customer: String(formData.get("target_customer") ?? "").trim(),
-    problem: String(formData.get("problem") ?? "").trim(),
-    deliverables,
-    price_ngn: String(formData.get("price_ngn") ?? "").trim(),
-    price_usd: String(formData.get("price_usd") ?? "").trim(),
-    price_unit: String(formData.get("price_unit") ?? "").trim() || null,
-    duration: String(formData.get("duration") ?? "").trim() || null,
-    cta_label: String(formData.get("cta_label") ?? "").trim(),
-    enquiry_value: String(formData.get("enquiry_value") ?? "").trim(),
-    note: String(formData.get("note") ?? "").trim() || null,
-    sort_order: Number.parseInt(String(formData.get("sort_order") ?? "0"), 10) || 0,
+    name: text("name"),
+    short_name: text("short_name"),
+    target_customer: text("target_customer"),
+    problem: text("problem"),
+    deliverables: lines(formData.get("deliverables")),
+    how_it_works: text("how_it_works") || null,
+    icon_key: text("icon_key") || null,
+    fee_basis: text("fee_basis") || null,
+    payment_arrangement: text("payment_arrangement") || null,
+    accepting: text("accepting") !== "paused",
+    show_price: formData.get("show_price") === "on",
+    show_on_home: formData.get("show_on_home") === "on",
+    sort_order: Number.parseInt(text("sort_order") || "0", 10) || 0,
     visible: formData.get("visible") === "on",
-    accepting: formData.get("accepting") !== "paused",
-    fee_basis: String(formData.get("fee_basis") ?? "").trim() || null,
   };
   await updateRow("services", "slug", slug, body);
   revalidatePublic();
