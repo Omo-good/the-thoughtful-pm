@@ -22,7 +22,6 @@ export default async function ContactPage() {
     <main id="main" className="flex-1 bg-ivory text-charcoal">
       <section aria-labelledby="contact-title" className="grid gap-10 px-6 pb-8 pt-10 md:mx-[110px] md:grid-cols-[5fr_7fr] md:gap-24 md:px-0 md:pb-[120px] md:pt-[88px]">
         <div className="flex flex-col gap-5 md:gap-7">
-          <p className="text-[14px] text-gold">Get in touch</p>
           <h1 id="contact-title" className="font-display text-[44px] font-normal leading-[1.06] tracking-[-0.01em] md:text-[84px] md:leading-[1.04]">
             Let&apos;s talk about your product.
           </h1>
