@@ -3,7 +3,17 @@
 import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
 
-export function ShareButton({ title, path }: { title: string; path: string }) {
+export function ShareButton({
+  title,
+  path,
+  className = "inline-flex min-h-11 items-center gap-2 rounded-md border border-teal px-4 text-sm font-medium text-teal hover:bg-teal hover:text-paper",
+  showIcon = true,
+}: {
+  title: string;
+  path: string;
+  className?: string;
+  showIcon?: boolean;
+}) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   async function share() {
@@ -27,9 +37,9 @@ export function ShareButton({ title, path }: { title: string; path: string }) {
     <button
       type="button"
       onClick={share}
-      className="inline-flex min-h-11 items-center gap-2 rounded-md border border-teal px-4 text-sm font-medium text-teal hover:bg-teal hover:text-paper"
+      className={className}
     >
-      {status === "copied" ? <Check aria-hidden="true" className="h-4 w-4" /> : <Share2 aria-hidden="true" className="h-4 w-4" />}
+      {showIcon ? (status === "copied" ? <Check aria-hidden="true" className="h-4 w-4" /> : <Share2 aria-hidden="true" className="h-4 w-4" />) : null}
       <span aria-live="polite">
         {status === "copied" ? "Link copied" : status === "failed" ? "Could not share" : "Share"}
       </span>

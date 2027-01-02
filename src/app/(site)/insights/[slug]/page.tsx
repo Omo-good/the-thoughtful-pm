@@ -9,10 +9,8 @@ import { insightCategoryName } from "@/data/content-categories";
 import { formatDate } from "@/lib/utils";
 import { breadcrumbJsonLd } from "@/components/ui/Breadcrumbs";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { ReadingTime } from "@/components/ui/ReadingTime";
 import { ShareButton } from "@/components/insights/ShareButton";
 import { CopyLinkButton, SaveButton } from "@/components/insights/ArticleActions";
-import { ArticleCard } from "@/components/insights/ArticleCard";
 import { absoluteUrl, siteConfig } from "@/data/site-config";
 
 
@@ -45,7 +43,7 @@ export default async function InsightArticlePage({ params }: { params: Params })
 
   const crumbs = [{ label: "Home", href: "/" }, { label: "Insights", href: "/insights" }, { label: article.title }];
   const related = await getRelatedInsightList(article, 3);
-  const { html: bodyHtml, toc } = addHeadingIds(article.html);
+  const { html: bodyHtml, toc: tocItems } = addHeadingIds(article.html);
   // Newest first. Previous means the older article, next means the newer one.
   const ordered = [...(await getInsightList())].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const position = ordered.findIndex((a) => a.slug === article.slug);
@@ -63,155 +61,121 @@ export default async function InsightArticlePage({ params }: { params: Params })
     publisher: { "@type": "Organization", name: siteConfig.brandName },
   };
 
+  const textAction = "text-[15px] text-charcoal underline-offset-8 hover:underline focus-visible:underline";
+  const toc = (
+    <nav aria-label="On this page" className="flex flex-col gap-4">
+      <p className="text-sm text-muted">On this page</p>
+      <ul className="flex flex-col gap-3 border-l border-[rgba(28,24,19,0.36)] pl-4 text-[15px] leading-[1.4]">
+        {tocItems.map((item) => (
+          <li key={item.id}>
+            <a href={`#${item.id}`} className="text-charcoal hover:text-gold">
+              {item.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+
   return (
     <main id="main" className="flex-1 bg-ivory text-charcoal">
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={articleJsonLd} />
 
-      <article aria-labelledby="article-title" className="px-6 pb-20 pt-12 md:px-[110px] md:pt-[50px]">
-        <div className="flex items-center justify-between gap-6 pb-7 text-sm text-[#4A4034]">
-          <Link href="/insights" className="text-gold underline underline-offset-8">
-            All insights
-          </Link>
-          <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-gold">{insightCategoryName(article)}</span>
-        </div>
+      <article aria-labelledby="article-title" className="px-6 pb-20 pt-10 md:px-[110px] md:pt-10">
+        <p className="text-sm text-charcoal md:text-[15px]">
+          <Link href="/insights" className="text-charcoal hover:text-gold">
+            Insights
+          </Link>{" "}
+          / {insightCategoryName(article)}
+        </p>
 
-        {article.featuredImage ? (
-          <header className="relative mt-10 h-[520px] w-full overflow-hidden bg-sand md:h-[760px]">
-            <Image src={article.featuredImage} alt="" fill sizes="(min-width: 768px) 1220px, 100vw" className="object-cover" style={{ objectPosition: article.featuredImageFocus }} priority />
-            <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-[rgba(28,24,19,0.84)] to-transparent" />
-            <div className="absolute inset-x-6 bottom-8 text-ivory md:inset-x-16 md:bottom-16">
-              <span className="inline-block bg-ivory px-3 py-2 text-[11px] font-medium uppercase tracking-[0.2em] text-charcoal">
-                {insightCategoryName(article)}
-              </span>
-              <h1 id="article-title" className="mt-6 max-w-[1150px] font-display text-[clamp(2.5rem,6vw,5.75rem)] font-normal leading-[1.02] tracking-[-0.02em] text-ivory">
-                {article.title}
-              </h1>
-            </div>
-          </header>
-        ) : (
-          <h1 id="article-title" className="max-w-[1200px] font-display text-[clamp(3rem,7vw,7rem)] font-normal leading-[1.0] tracking-[-0.02em]">
-            {article.title}
-          </h1>
-        )}
+        <div className="md:grid md:grid-cols-[minmax(0,1fr)_300px] md:items-start md:gap-24 md:pt-10">
+          <div className="min-w-0">
+            <p className="flex flex-wrap gap-x-3 text-sm text-charcoal md:text-[15px]">
+              <span className="text-gold">{insightCategoryName(article)}</span>
+              <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
+              <span>{article.readingTime} min read</span>
+            </p>
 
-        <div className="grid border-b border-[rgba(28,24,19,0.14)] md:grid-cols-[1fr_2fr]">
-          <div className="flex flex-col gap-6 border-[rgba(28,24,19,0.14)] py-11 text-sm text-[#4A4034] md:border-r md:pr-10">
-            <div>
-              <span className="text-sm text-muted">Written by</span>
-              <div className="mt-2">{article.author}</div>
-            </div>
-            <div>
-              <span className="text-sm text-muted">Published</span>
-              <div className="mt-2">
-                <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
-              </div>
-            </div>
-            <div>
-              <span className="text-sm text-muted">Reading time</span>
-              <div className="mt-2">
-                <ReadingTime minutes={article.readingTime} />
-              </div>
-            </div>
-            {article.updatedAt ? (
-              <div className="text-xs">
-                Updated <time dateTime={article.updatedAt}>{formatDate(article.updatedAt)}</time>
-              </div>
+            <h1 id="article-title" className="mt-5 font-display text-[44px] font-normal leading-[1.08] md:mt-6 md:text-[72px] md:leading-[1.04]">
+              {article.title}
+            </h1>
+            {article.excerpt ? (
+              <p className="mt-5 text-[17px] leading-[1.55] text-charcoal md:mt-6 md:max-w-[820px] md:text-[21px]">{article.excerpt}</p>
             ) : null}
+
+            <div className="mt-7 flex flex-col gap-3 border-t border-[rgba(28,24,19,0.36)] py-6 md:mt-9 md:flex-row md:items-center md:justify-between">
+              <p className="text-[14px] text-charcoal md:text-[15px]">By {article.author}</p>
+              <div className="flex flex-wrap gap-6 md:gap-6">
+                <SaveButton slug={article.slug} className={textAction} />
+                <ShareButton title={article.title} path={`/insights/${article.slug}`} className={textAction} showIcon={false} />
+                <a
+                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(absoluteUrl(`/insights/${article.slug}`))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={textAction}
+                >
+                  Share on LinkedIn
+                </a>
+                <CopyLinkButton path={`/insights/${article.slug}`} className={textAction} />
+              </div>
+            </div>
+
+            <div className="relative mt-6 aspect-[16/9] overflow-hidden bg-sand md:mt-6">
+              {article.featuredImage ? (
+                <Image src={article.featuredImage} alt="" fill sizes="(min-width: 768px) 800px, 100vw" className="object-cover" style={{ objectPosition: article.featuredImageFocus }} priority />
+              ) : null}
+            </div>
+
+            {/* On this page sits here on mobile; on desktop it moves to the side column. */}
+            {tocItems.length > 0 ? <div className="mt-7 border-t border-[rgba(28,24,19,0.36)] pt-6 md:hidden">{toc}</div> : null}
+
+            <div className="article-body mt-8 max-w-[720px] md:mt-12" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
           </div>
-          {article.excerpt ? (
-            <p className="py-11 font-display text-[clamp(1.5rem,2.4vw,2.1rem)] italic leading-[1.42] text-[#4A4034] md:pl-16">{article.excerpt}</p>
-          ) : null}
-        </div>
 
-        <div className="grid gap-16 pt-20 md:grid-cols-[7fr_5fr] md:gap-[110px]">
-          <div className="article-body max-w-[700px]" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
-          <aside className="flex flex-col gap-6 border-t border-[rgba(28,24,19,0.14)] pt-7 md:border-t-0 md:pt-0">
-            {article.tags?.length ? (
-              <>
-                <span className="text-sm text-muted">Tags</span>
-                <ul className="flex flex-wrap gap-2">
-                  {article.tags.map((tag) => (
-                    <li key={tag} className="text-sm text-muted">
-                      {tag}
+          <aside className="mt-12 flex flex-col gap-12 md:sticky md:top-10 md:mt-0">
+            <div className="hidden md:block">{tocItems.length > 0 ? toc : null}</div>
+            {related.length > 0 ? (
+              <section aria-labelledby="related-heading" className="border-t border-[rgba(28,24,19,0.36)] pt-8">
+                <h2 id="related-heading" className="mb-6 text-sm text-muted">
+                  Related articles
+                </h2>
+                <ul className="grid gap-6">
+                  {related.map((item) => (
+                    <li key={item.slug}>
+                      <Link href={`/insights/${item.slug}`} className="block">
+                        <span className="block font-display text-[22px] leading-[1.2] text-charcoal hover:text-gold md:text-[24px]">{item.title}</span>
+                        <span className="mt-2 block text-[13px] text-muted md:text-[14px]">{item.readingTime} min read</span>
+                      </Link>
                     </li>
                   ))}
                 </ul>
-              </>
+              </section>
             ) : null}
-            {toc.length > 0 ? (
-              <nav aria-label="On this page" className="flex flex-col gap-3">
-                <span className="text-sm text-muted">On this page</span>
-                <ul className="flex flex-col gap-2 text-sm">
-                  {toc.map((item) => (
-                    <li key={item.id}>
-                      <a href={`#${item.id}`} className="text-[#4A4034] underline-offset-4 hover:text-gold hover:underline">
-                        {item.text}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ) : null}
-            <span className="text-sm text-muted">Share</span>
-            <div className="flex flex-wrap gap-3">
-              <SaveButton slug={article.slug} />
-              <ShareButton title={article.title} path={`/insights/${article.slug}`} />
-              <CopyLinkButton path={`/insights/${article.slug}`} />
-            </div>
-            <a
-              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(absoluteUrl(`/insights/${article.slug}`))}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center text-sm text-gold underline underline-offset-8"
-            >
-              Share on LinkedIn
-            </a>
           </aside>
         </div>
       </article>
 
       {older || newer ? (
-        <nav aria-label="More articles" className="grid gap-10 border-t border-[rgba(28,24,19,0.14)] px-6 py-16 md:grid-cols-2 md:px-[110px]">
-          <div className="flex flex-col gap-3">
+        <nav aria-label="More articles" className="mx-6 mt-16 grid gap-6 border-t border-[rgba(28,24,19,0.36)] pt-8 md:mx-[110px] md:mt-24 md:grid-cols-2 md:gap-10">
+          <div className="flex flex-col gap-2">
             {older ? (
-              <>
-                <span className="text-sm text-muted">Previous article</span>
-                <Link href={`/insights/${older.slug}`} className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.15] text-charcoal hover:text-gold">
-                  {older.title}
-                </Link>
-              </>
+              <Link href={`/insights/${older.slug}`} className="group">
+                <span className="block text-sm text-muted">Previous article</span>
+                <span className="mt-2 block font-display text-[22px] leading-[1.2] text-charcoal group-hover:text-gold md:text-[26px]">{older.title}</span>
+              </Link>
             ) : null}
           </div>
-          <div className="flex flex-col gap-3 md:items-end md:text-right">
+          <div className="flex flex-col gap-2 md:items-end md:text-right">
             {newer ? (
-              <>
-                <span className="text-sm text-muted">Next article</span>
-                <Link href={`/insights/${newer.slug}`} className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.15] text-charcoal hover:text-gold">
-                  {newer.title}
-                </Link>
-              </>
+              <Link href={`/insights/${newer.slug}`} className="group">
+                <span className="block text-sm text-muted">Next article</span>
+                <span className="mt-2 block font-display text-[22px] leading-[1.2] text-charcoal group-hover:text-gold md:text-[26px]">{newer.title}</span>
+              </Link>
             ) : null}
           </div>
         </nav>
-      ) : null}
-
-      {related.length > 0 ? (
-        <section aria-labelledby="related-heading" className="px-6 pb-24 md:px-[110px]">
-          <div className="flex flex-col gap-6 border-t border-[rgba(28,24,19,0.14)] pt-16 md:flex-row md:items-end md:justify-between">
-            <h2 id="related-heading" className="font-display text-[clamp(2.5rem,4vw,3.5rem)] font-normal leading-[1.05]">
-              Keep reading
-            </h2>
-            <Link href="/insights" className="text-gold underline underline-offset-8">
-              All insights
-            </Link>
-          </div>
-          <div className="mt-11 grid gap-7 md:grid-cols-3">
-            {related.map((item) => (
-              <ArticleCard key={item.slug} article={item} />
-            ))}
-          </div>
-        </section>
       ) : null}
     </main>
   );

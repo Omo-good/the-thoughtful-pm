@@ -15,7 +15,7 @@ function readSaved(): string[] {
 }
 
 /** Saves the article in this browser only. There are no reader accounts. */
-export function SaveButton({ slug }: { slug: string }) {
+export function SaveButton({ slug, className = button }: { slug: string; className?: string }) {
   const [saved, setSaved] = useState<boolean>(() => typeof window !== "undefined" && readSaved().includes(slug));
 
   function toggle() {
@@ -30,13 +30,13 @@ export function SaveButton({ slug }: { slug: string }) {
   }
 
   return (
-    <button type="button" aria-pressed={saved} onClick={toggle} className={button}>
+    <button type="button" aria-pressed={saved} onClick={toggle} className={className}>
       {saved ? "Saved" : "Save"}
     </button>
   );
 }
 
-export function CopyLinkButton({ path }: { path: string }) {
+export function CopyLinkButton({ path, className = button }: { path: string; className?: string }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -50,7 +50,7 @@ export function CopyLinkButton({ path }: { path: string }) {
   }
 
   return (
-    <button type="button" onClick={copy} className={button}>
+    <button type="button" onClick={copy} className={className}>
       {copied ? "Link copied" : "Copy link"}
     </button>
   );
