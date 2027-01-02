@@ -4,7 +4,7 @@ import { useRef, useState, type ChangeEvent } from "react";
 import { shrink } from "./shrink";
 
 /** Picks several product screens at once, shrinking each one before it is sent. */
-export function ScreenPicker({ name = "screenshot_files" }: { name?: string }) {
+export function ScreenPicker({ name = "screenshot_files", id, showButton = true }: { name?: string; id?: string; showButton?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -21,11 +21,15 @@ export function ScreenPicker({ name = "screenshot_files" }: { name?: string }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <label className="inline-flex w-fit cursor-pointer items-center gap-2 border border-gold bg-white px-5 py-3 text-sm font-medium text-charcoal hover:bg-sand">
-        + Add product screens
-        <span className="text-xs font-normal text-[#5C5244]">(up to 8)</span>
-        <input ref={inputRef} type="file" name={name} accept="image/*" multiple onChange={onChange} className="sr-only" />
-      </label>
+      {showButton ? (
+        <label className="inline-flex w-fit cursor-pointer items-center gap-2 border border-gold bg-white px-5 py-3 text-sm font-medium text-charcoal hover:bg-sand">
+          + Add product screens
+          <span className="text-xs font-normal text-[#5C5244]">(up to 8)</span>
+          <input ref={inputRef} id={id} type="file" name={name} accept="image/*" multiple onChange={onChange} className="sr-only" />
+        </label>
+      ) : (
+        <input ref={inputRef} id={id} type="file" name={name} accept="image/*" multiple onChange={onChange} className="sr-only" />
+      )}
       {status ? <span className="text-xs text-[#5C5244]">{status}</span> : null}
     </div>
   );

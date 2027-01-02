@@ -88,7 +88,7 @@ export default async function EditProject({ params, searchParams }: { params: Pr
         <div className="flex gap-2.5">
           <Link href="/admin/projects" className={ghost}>Cancel</Link>
           <SaveButton label="Save draft" className={ghost} />
-          <button type="submit" name="set_live" value="1" className={btn}>Set live</button>
+          <button type="submit" name="set_live" value="1" className={`${btn} opacity-40`}>Set live</button>
         </div>
       </div>
 
@@ -114,8 +114,7 @@ export default async function EditProject({ params, searchParams }: { params: Pr
           <div id="field-cover" className={label}>
             Cover image
             <input type="hidden" name="cover_url" value={p.cover_url ?? ""} />
-            <Dropzone src={p.cover_url} name="cover_file" empty="Drop an image here" />
-            <span className={help}>JPG or PNG under 8 MB. Shrinks to 2400 px on the longest side. Minimum size [to confirm].</span>
+            <Dropzone src={p.cover_url} name="cover_file" board empty="JPG or PNG under 8 MB. Shrinks to 2400 px on the longest side. Minimum size [to confirm]." />
           </div>
 
           <label id="field-problem" className={label}>
@@ -158,8 +157,14 @@ export default async function EditProject({ params, searchParams }: { params: Pr
                   </label>
                 </div>
               ))}
+              {/* Empty slots, four in all, as on the board. Each opens the same file picker. */}
+              {Array.from({ length: Math.max(0, 4 - shots.length) }, (_, i) => (
+                <label key={`slot-${i}`} htmlFor="screen-input" className="flex h-[120px] w-[92px] cursor-pointer items-center justify-center rounded-[8px] border border-[rgba(28,24,19,0.36)] bg-ivory text-[12px] font-normal text-charcoal">
+                  Add
+                </label>
+              ))}
             </div>
-            <ScreenPicker />
+            <ScreenPicker id="screen-input" showButton={false} />
           </div>
         </div>
 
