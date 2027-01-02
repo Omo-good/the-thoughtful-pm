@@ -150,6 +150,16 @@ function ServiceModal({ service, onClose }: { service: Service; onClose: () => v
           </ul>
         </Section>
 
+        {service.howItWorks ? (
+          <Section label="How it works">
+            {service.howItWorks.split(/\n\s*\n/).map((paragraph) => (
+              <p key={paragraph} className="mb-4 text-[16px] leading-[1.7] text-charcoal last:mb-0">
+                {paragraph.trim()}
+              </p>
+            ))}
+          </Section>
+        ) : null}
+
         <div className="border-t border-[rgba(28,24,19,0.36)] pt-7">
           <Link
             href={`/contact?service=${encodeURIComponent(service.enquiryValue)}`}

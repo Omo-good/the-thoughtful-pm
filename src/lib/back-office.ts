@@ -93,7 +93,7 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
 type ServiceRow = {
   slug: string; name: string; short_name: string; target_customer: string; problem: string;
   deliverables_json: string[] | null; price_ngn: string; price_usd: string; price_unit: string | null;
-  duration: string | null; cta_label: string; enquiry_value: string; note: string | null;
+  duration: string | null; cta_label: string; enquiry_value: string; note: string | null; how_it_works: string | null;
 };
 
 function toService(row: ServiceRow): Service {
@@ -112,6 +112,7 @@ function toService(row: ServiceRow): Service {
     ctaLabel: row.cta_label,
     enquiryValue: row.enquiry_value,
     ...(row.note ? { note: row.note } : {}),
+    ...(row.how_it_works ? { howItWorks: row.how_it_works } : {}),
   };
 }
 
@@ -120,7 +121,7 @@ export async function getServices(): Promise<Service[]> {
   try {
     const rows = await query<ServiceRow>(
       `SELECT slug, name, short_name, target_customer, problem, deliverables_json, price_ngn, price_usd,
-              price_unit, duration, cta_label, enquiry_value, note
+              price_unit, duration, cta_label, enquiry_value, note, how_it_works
        FROM services WHERE visible = 1 ORDER BY sort_order ASC`,
     );
     if (rows.length > 0) return rows.map(toService);

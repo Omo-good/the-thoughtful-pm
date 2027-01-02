@@ -23,6 +23,8 @@ export interface Service {
   /** Option value used on the contact form's "Service required" select. */
   enquiryValue: string;
   note?: string;
+  /** How the engagement runs, shown in the service modal. Paragraphs are separated by a blank line. Edited in the back office. */
+  howItWorks?: string | null;
 }
 
 export const services: Service[] = [
@@ -50,6 +52,7 @@ export const services: Service[] = [
     duration: "5–7 working days",
     ctaLabel: "Request This Service",
     enquiryValue: "PRD & Requirements Sprint",
+    howItWorks: "We start by learning about your product, your users and the problem you are solving.\n\nWe then agree the objectives and priorities, and turn them into requirements, user stories and acceptance criteria that developers and designers can build from.\n\nThe sprint takes 5–7 working days and ends with a development-ready document you can hand over.",
   },
   {
     slug: "product-discovery-mvp",
@@ -74,6 +77,7 @@ export const services: Service[] = [
     duration: "7–10 working days",
     ctaLabel: "Plan My MVP",
     enquiryValue: "Product Discovery & MVP Planning",
+    howItWorks: "We begin by understanding the business, the users and the challenges behind the idea.\n\nNext we define the problem and the opportunities worth pursuing, then agree what the first release should and should not include.\n\nThe work takes 7–10 working days and ends with a focused MVP plan and a prioritised roadmap.",
   },
   {
     slug: "product-audit",
@@ -96,6 +100,7 @@ export const services: Service[] = [
     duration: "3–5 working days",
     ctaLabel: "Request an Audit",
     enquiryValue: "Product Audit",
+    howItWorks: "We review the product as it is today, looking at how it works for users and where it falls short.\n\nWe then identify the gaps, explain what each one costs, and rank the improvements by value and effort.\n\nThe audit takes 3–5 working days and ends with a clear report of findings and next steps.",
   },
   {
     slug: "fractional-product-management",
@@ -118,6 +123,7 @@ export const services: Service[] = [
     duration: null,
     ctaLabel: "Discuss an Engagement",
     enquiryValue: "Fractional Product Management",
+    howItWorks: "We agree the goals, the priorities and how we will work together at the start.\n\nI then lead the product work week to week, supporting decisions, planning, requirements and delivery with your team.\n\nWe review outcomes regularly and decide together what comes next.",
     note: "Engagement hours, availability, scope and responsibilities are agreed before commencement.",
   },
 ];
