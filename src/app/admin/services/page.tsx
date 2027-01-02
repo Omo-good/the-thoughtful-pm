@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { requireToken } from "@/lib/admin";
 import { query } from "@/lib/db";
-import { createService } from "../actions";
 
 type Row = {
   slug: string; name: string; price_ngn: string; price_usd: string; price_unit: string | null; visible: boolean;
@@ -55,23 +54,15 @@ export default async function AdminServices({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <div>
-        <span className={kicker}>Offer</span>
-        <h1 className="mt-2 font-display text-[44px] font-normal leading-tight">Services</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className={kicker}>Offer</span>
+          <h1 className="mt-2 font-display text-[44px] font-normal leading-tight">Services</h1>
+        </div>
+        <Link href="/admin/services/new" className="inline-flex h-11 items-center bg-gold px-6 text-sm font-medium text-ivory hover:bg-gold-deep">
+          Add service
+        </Link>
       </div>
-      <form action={createService} className="flex flex-col gap-3 bg-white p-6 md:flex-row md:items-end">
-        <label className="flex flex-1 flex-col gap-2 text-[13px] font-medium">
-          Service name
-          <input name="name" required maxLength={120} className="border border-[rgba(28,24,19,0.2)] bg-[#FAF7F0] px-3.5 py-2.5 text-sm font-normal" />
-        </label>
-        <label className="flex flex-1 flex-col gap-2 text-[13px] font-medium">
-          Web address (optional)
-          <input name="slug" maxLength={80} placeholder="e.g. product-audit" className="border border-[rgba(28,24,19,0.2)] bg-[#FAF7F0] px-3.5 py-2.5 text-sm font-normal" />
-        </label>
-        <button type="submit" className="h-11 bg-gold px-6 text-sm font-medium text-ivory hover:bg-gold-deep">
-          New service
-        </button>
-      </form>
       {error ? <p className="text-sm text-[#9A3B2F]">{errors[error] ?? "Something went wrong."}</p> : null}
       {saved ? <p className="text-sm text-teal">Saved {saved}.</p> : null}
 

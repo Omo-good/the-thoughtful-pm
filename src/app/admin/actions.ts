@@ -272,7 +272,28 @@ export async function saveSettings(formData: FormData) {
 
 export async function saveService(formData: FormData) {
   await requireToken();
-  const slug = String(formData.get("slug") ?? "");
+  let slug = String(formData.get("slug") ?? "");
+
+  // A new service is created as a hidden draft first, then saved like any other.
+  if (formData.get("mode") === "new") {
+    const name = String(formData.get("name") ?? "").trim().slice(0, 120);
+    slug = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80);
+    if (!name || !slug) redirect("/admin/services/new?error=missing");
+    const existing = await query("SELECT slug FROM services WHERE slug = ?", [slug]);
+    if (existing.length > 0) redirect("/admin/services/new?error=taken");
+    const last = await query<{ sort_order: number }>("SELECT sort_order FROM services ORDER BY sort_order DESC LIMIT 1");
+    const created = await query(
+      `INSERT INTO services (slug, name, short_name, target_customer, problem, deliverables_json, price_ngn, price_usd,
+         cta_label, enquiry_value, sort_order, visible)
+       VALUES (?, ?, ?, '', '', '[]', '', '', 'Request this service', ?, ?, 0)`,
+      [slug, name, name, name, (last[0]?.sort_order ?? 0) + 1],
+    ).then(() => true, () => false);
+    if (!created) redirect("/admin/services/new?error=failed");
+  }
   const text = (key: string) => String(formData.get(key) ?? "").trim();
   // Only the fields on the Edit service screen are written. Button label, enquiry value, duration and note are
   // not on that screen, so they keep their stored values.
