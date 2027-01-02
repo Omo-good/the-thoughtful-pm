@@ -184,7 +184,13 @@ export async function saveProject(formData: FormData) {
     published: formData.get("published") === "on" || formData.get("set_live") === "1",
   };
 
-  const saved = await updateRow("projects", "slug", slug, body).then(() => true, () => false);
+  // Until the 2027-01-03 migration runs, the two new columns do not exist: save everything else.
+  const core = { ...body };
+  delete core.strategy;
+  delete core.written_sections;
+  const saved = await updateRow("projects", "slug", slug, body)
+    .catch(() => updateRow("projects", "slug", slug, core))
+    .then(() => true, () => false);
   revalidatePublic();
   const problem = !saved ? "&error=save" : uploadFailed ? "&error=upload" : "";
   redirect(`/admin/projects/${encodeURIComponent(slug)}?saved=1${problem}`);
