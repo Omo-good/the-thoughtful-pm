@@ -185,7 +185,7 @@ export async function saveProject(formData: FormData) {
   };
 
   // Until the 2027-01-03 migration runs, the two new columns do not exist: save everything else.
-  const core = { ...body };
+  const core: Record<string, unknown> = { ...body };
   delete core.strategy;
   delete core.written_sections;
   const saved = await updateRow("projects", "slug", slug, body)
