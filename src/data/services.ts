@@ -136,6 +136,21 @@ export const services: Service[] = [
     howItWorks: "We agree the goals, the priorities and how we will work together at the start.\n\nI then lead the product work week to week, supporting decisions, planning, requirements and delivery with your team.\n\nWe review outcomes regularly and decide together what comes next.",
     note: "Engagement hours, availability, scope and responsibilities are agreed before commencement.",
   },
+  {
+    slug: "product-management-mentorship",
+    name: "Product Management Mentorship",
+    shortName: "Mentorship",
+    summary: "Practical guidance for aspiring and early-career PMs to grow their skills and confidence.",
+    targetCustomer: "[to confirm]",
+    problem: "[to confirm]",
+    deliverables: ["[to confirm]"],
+    price: { ngn: "[to confirm]", usd: "[to confirm]" },
+    duration: null,
+    ctaLabel: "Request This Service",
+    enquiryValue: "Product Management Mentorship",
+    howItWorks: null,
+    icon: "mentor",
+  },
 ];
 
 export function findService(slug: string): Service | undefined {
