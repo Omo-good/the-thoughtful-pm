@@ -93,8 +93,16 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
 type ServiceRow = {
   slug: string; name: string; short_name: string; target_customer: string; problem: string;
   deliverables_json: string[] | null; price_ngn: string; price_usd: string; price_unit: string | null;
-  duration: string | null; cta_label: string; enquiry_value: string; note: string | null; how_it_works: string | null;
+  duration: string | null; cta_label: string; enquiry_value: string; note: string | null; how_it_works?: string | null;
 };
+
+function howItWorksFor(row: ServiceRow): { howItWorks?: string } {
+  if (row.how_it_works === undefined) {
+    const local = localServices.find((s) => s.slug === row.slug)?.howItWorks;
+    return local ? { howItWorks: local } : {};
+  }
+  return row.how_it_works ? { howItWorks: row.how_it_works } : {};
+}
 
 function toService(row: ServiceRow): Service {
   // The services table has no summary column yet, so the summary comes from the local service data.
@@ -112,18 +120,27 @@ function toService(row: ServiceRow): Service {
     ctaLabel: row.cta_label,
     enquiryValue: row.enquiry_value,
     ...(row.note ? { note: row.note } : {}),
-    ...(row.how_it_works ? { howItWorks: row.how_it_works } : {}),
+    // Column missing (undefined): keep the local text. Column present: the back-office value; blank means no section.
+    ...howItWorksFor(row),
   };
 }
 
 /** Visible services in display order. Falls back to the local list if the back office has none. */
 export async function getServices(): Promise<Service[]> {
+  const columns = `slug, name, short_name, target_customer, problem, deliverables_json, price_ngn, price_usd,
+              price_unit, duration, cta_label, enquiry_value, note`;
   try {
-    const rows = await query<ServiceRow>(
-      `SELECT slug, name, short_name, target_customer, problem, deliverables_json, price_ngn, price_usd,
-              price_unit, duration, cta_label, enquiry_value, note, how_it_works
-       FROM services WHERE visible = 1 ORDER BY sort_order ASC`,
-    );
+    let rows: ServiceRow[];
+    try {
+      rows = await query<ServiceRow>(
+        `SELECT ${columns}, how_it_works FROM services WHERE visible = 1 ORDER BY sort_order ASC`,
+      );
+    } catch {
+      // The how_it_works column is not in the database yet: read the other columns and use the local text.
+      rows = (await query<ServiceRow>(`SELECT ${columns} FROM services WHERE visible = 1 ORDER BY sort_order ASC`)).map(
+        (row) => row,
+      );
+    }
     if (rows.length > 0) return rows.map(toService);
   } catch {
     // Database unavailable: use the local list below.
