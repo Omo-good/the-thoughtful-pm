@@ -57,7 +57,7 @@ export default async function AdminProjects({ searchParams }: { searchParams: Pr
       {error ? <p className="text-sm text-[#9A3B2F]">{errors[error] ?? "Something went wrong."}</p> : null}
       {saved ? <p className="text-sm text-teal">Saved {saved}.</p> : null}
 
-      <div className="overflow-x-auto bg-white">
+      <div className="hidden overflow-x-auto bg-white md:block">
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr>
@@ -108,6 +108,43 @@ export default async function AdminProjects({ searchParams }: { searchParams: Pr
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="flex flex-col gap-4 md:hidden">
+        {rows.map((row) => (
+          <section key={row.slug} className="flex flex-col gap-2.5 bg-white p-[18px]">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="font-medium">{row.name}</div>
+                <div className="text-xs text-[#5C5244]">{[row.category, row.tagline].filter(Boolean).join(" · ")}</div>
+              </div>
+              <span
+                className={`inline-flex h-6 shrink-0 items-center px-2.5 text-[11px] font-semibold tracking-[0.04em] ${
+                  row.published ? "bg-sand text-[#2B2116]" : "bg-panel text-[#5C5244] shadow-[inset_0_0_0_1px_rgba(154,107,47,0.5)]"
+                }`}
+              >
+                {row.published ? "Live" : "Draft"}
+              </span>
+            </div>
+            <div className="text-[13px] text-[#1c1813]">
+              Role: {row.role ?? "—"} · Platform: {row.platform ?? "—"} · {row.cover_url ? "Added cover" : "Cover needed"}
+            </div>
+            <div>
+              <Link href={`/admin/projects/${row.slug}`} className={action}>
+                Edit
+              </Link>
+              <Link href={`/work/${row.slug}`} className={action}>
+                Preview
+              </Link>
+              <form action={setPublished} className="inline">
+                <input type="hidden" name="slug" value={row.slug} />
+                <input type="hidden" name="published" value={row.published ? "false" : "true"} />
+                <button type="submit" className={action}>
+                  {row.published ? "Unpublish" : "Publish"}
+                </button>
+              </form>
+            </div>
+          </section>
+        ))}
       </div>
       <p className="text-xs text-[#5C5244]">
         Only projects marked Live appear on the public site. Drafts are never shown to visitors. Each project&apos;s case study uses the fields in its editor.
