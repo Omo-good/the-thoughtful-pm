@@ -4,6 +4,13 @@ import { query } from "@/lib/db";
 import { money, isOverdue } from "@/lib/workspace";
 import { inRange, resolveRange } from "@/lib/insights";
 
+// A table that has not been created on the database yet reads as empty, so the dashboard still loads.
+const safeQuery = <T,>(sql: string, params: unknown[] = []): Promise<T[]> =>
+  query<T>(sql, params).catch((error: { code?: string }) => {
+    if (error?.code === "ER_NO_SUCH_TABLE") return [] as T[];
+    throw error;
+  });
+
 type Count = { status: string; n: number };
 type Open = { id: number; currency: string; amount: string; status: string; due_date: Date | null; paid: string | number };
 type Money = { currency: string; total: string | number };
@@ -49,26 +56,26 @@ export default async function AdminDashboard() {
   const month = resolveRange({ period: "month" });
 
   const [enq, notify, prop, eng, inv, clients, openInv, pendingPay, revMonth, projects, services, propAcceptedMonth, enqMonth, receiptsMonth, paidInvMonth, settings] = await Promise.all([
-    query<Count>("SELECT status, COUNT(*) AS n FROM enquiries GROUP BY status"),
-    query<{ n: number }>("SELECT COUNT(*) AS n FROM enquiries WHERE notify_status <> 'sent'"),
-    query<Count & { sent: string | number }>("SELECT status, COUNT(*) AS n, SUM(sent_at IS NOT NULL) AS sent FROM proposals GROUP BY status"),
-    query<Count>("SELECT status, COUNT(*) AS n FROM engagements GROUP BY status"),
-    query<Count>("SELECT status, COUNT(*) AS n FROM invoices GROUP BY status"),
-    query<{ n: number }>("SELECT COUNT(*) AS n FROM clients"),
-    query<Open>(
+    safeQuery<Count>("SELECT status, COUNT(*) AS n FROM enquiries GROUP BY status"),
+    safeQuery<{ n: number }>("SELECT COUNT(*) AS n FROM enquiries WHERE notify_status <> 'sent'"),
+    safeQuery<Count & { sent: string | number }>("SELECT status, COUNT(*) AS n, SUM(sent_at IS NOT NULL) AS sent FROM proposals GROUP BY status"),
+    safeQuery<Count>("SELECT status, COUNT(*) AS n FROM engagements GROUP BY status"),
+    safeQuery<Count>("SELECT status, COUNT(*) AS n FROM invoices GROUP BY status"),
+    safeQuery<{ n: number }>("SELECT COUNT(*) AS n FROM clients"),
+    safeQuery<Open>(
       `SELECT i.id, i.currency, i.amount, i.status, i.due_date,
               COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.invoice_id = i.id AND p.status = 'Verified'), 0) AS paid
        FROM invoices i WHERE i.status IN ('Issued', 'Partially Paid')`,
     ),
-    query<{ n: number }>("SELECT COUNT(*) AS n FROM payments WHERE status = 'Pending Verification'"),
-    query<Money>(`SELECT p.currency, COALESCE(SUM(p.amount), 0) AS total FROM payments p WHERE p.status = 'Verified'${inRange(month, "p.paid_on", "date").sql} GROUP BY p.currency`, inRange(month, "p.paid_on", "date").params),
-    query<{ published: number; cover_url: string | null; featured: number }>("SELECT published, cover_url, featured FROM projects"),
-    query<{ visible: number }>("SELECT visible FROM services"),
-    query<{ n: number }>(`SELECT COUNT(*) AS n FROM proposals WHERE accepted_at IS NOT NULL${inRange(month, "accepted_at", "datetime").sql}`, inRange(month, "accepted_at", "datetime").params),
-    query<{ n: number }>(`SELECT COUNT(*) AS n FROM enquiries WHERE 1 = 1${inRange(month, "created_at", "datetime").sql}`, inRange(month, "created_at", "datetime").params),
-    query<{ n: number }>(`SELECT COUNT(*) AS n FROM receipts WHERE 1 = 1${inRange(month, "issued_at", "datetime").sql}`, inRange(month, "issued_at", "datetime").params),
-    query<{ n: number }>(`SELECT COUNT(DISTINCT i.id) AS n FROM invoices i JOIN payments p ON p.invoice_id = i.id WHERE i.status = 'Paid' AND p.status = 'Verified'${inRange(month, "p.paid_on", "date").sql}`, inRange(month, "p.paid_on", "date").params),
-    query<{ display_name: string }>("SELECT display_name FROM site_settings WHERE id = 1"),
+    safeQuery<{ n: number }>("SELECT COUNT(*) AS n FROM payments WHERE status = 'Pending Verification'"),
+    safeQuery<Money>(`SELECT p.currency, COALESCE(SUM(p.amount), 0) AS total FROM payments p WHERE p.status = 'Verified'${inRange(month, "p.paid_on", "date").sql} GROUP BY p.currency`, inRange(month, "p.paid_on", "date").params),
+    safeQuery<{ published: number; cover_url: string | null; featured: number }>("SELECT published, cover_url, featured FROM projects"),
+    safeQuery<{ visible: number }>("SELECT visible FROM services"),
+    safeQuery<{ n: number }>(`SELECT COUNT(*) AS n FROM proposals WHERE accepted_at IS NOT NULL${inRange(month, "accepted_at", "datetime").sql}`, inRange(month, "accepted_at", "datetime").params),
+    safeQuery<{ n: number }>(`SELECT COUNT(*) AS n FROM enquiries WHERE 1 = 1${inRange(month, "created_at", "datetime").sql}`, inRange(month, "created_at", "datetime").params),
+    safeQuery<{ n: number }>(`SELECT COUNT(*) AS n FROM receipts WHERE 1 = 1${inRange(month, "issued_at", "datetime").sql}`, inRange(month, "issued_at", "datetime").params),
+    safeQuery<{ n: number }>(`SELECT COUNT(DISTINCT i.id) AS n FROM invoices i JOIN payments p ON p.invoice_id = i.id WHERE i.status = 'Paid' AND p.status = 'Verified'${inRange(month, "p.paid_on", "date").sql}`, inRange(month, "p.paid_on", "date").params),
+    safeQuery<{ display_name: string }>("SELECT display_name FROM site_settings WHERE id = 1"),
   ]);
 
   const firstName = settings[0]?.display_name?.split(" ")[0] || "there";
