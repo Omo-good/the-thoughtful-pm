@@ -1,154 +1,155 @@
 import Link from "next/link";
 import { requireToken } from "@/lib/admin";
 import { query } from "@/lib/db";
-import { createProject, setPublished } from "../actions";
+import { createProject, setHomepage } from "../actions";
 
 type Row = {
   slug: string;
   name: string;
-  tagline: string;
-  category: string | null;
-  role: string | null;
-  platform: string | null;
-  status: string;
-  published: boolean;
+  published: number;
+  featured: number;
+  sort_order: number;
   cover_url: string | null;
+  problem: string | null;
+  my_role: string | null;
+  outcome: string | null;
 };
 
-const kicker = "text-[11px] font-medium uppercase tracking-[0.3em] text-gold";
-const action = "ml-3.5 text-[13px] text-gold underline underline-offset-4";
-
+const kicker = "text-[11px] font-medium uppercase tracking-[0.2em] text-gold-deep";
+const button = "inline-flex h-10 cursor-pointer items-center bg-gold px-5 text-[13px] font-medium text-ivory hover:bg-gold-deep";
+const field = "border border-[rgba(28,24,19,0.36)] bg-ivory px-3.5 py-2.5 text-sm font-normal";
 const errors: Record<string, string> = {
   missing: "Add a project name.",
-  taken: "A project with this URL already exists. Choose a different URL.",
+  taken: "A project with this web address already exists. Choose a different one.",
   failed: "The project could not be created. Try again.",
+  homepage: "The homepage shows three projects. Turn one off before turning another on.",
 };
+
+/** A case study is complete when its problem, my role and outcome are written. */
+function caseStudy(row: Row): "Complete" | "Needs review" {
+  return row.problem?.trim() && row.my_role?.trim() && row.outcome?.trim() ? "Complete" : "Needs review";
+}
+
+function Pill({ children }: { children: React.ReactNode }) {
+  return <span className="inline-block border border-gold-deep px-2.5 py-0.5 text-[12px] text-gold-deep">{children}</span>;
+}
+
+function HomepageToggle({ row }: { row: Row }) {
+  const on = Boolean(row.featured);
+  return (
+    <form action={setHomepage} className="inline">
+      <input type="hidden" name="slug" value={row.slug} />
+      <button
+        type="submit"
+        name="featured"
+        value={on ? "false" : "true"}
+        aria-label={on ? `Remove ${row.name} from the homepage` : `Show ${row.name} on the homepage`}
+        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-gold ${on ? "bg-gold" : "bg-ivory"}`}
+      >
+        <span className={`absolute top-[3px] h-3 w-3 rounded-full ${on ? "left-[19px] bg-ivory" : "left-[3px] bg-gold"}`} />
+      </button>
+    </form>
+  );
+}
+
+function AddProject({ className }: { className: string }) {
+  return (
+    <details className={className}>
+      <summary className={`${button} list-none`}>Add project</summary>
+      <form action={createProject} className="mt-3 flex flex-col gap-3 bg-ivory p-5">
+        <label className="flex flex-col gap-2 text-[13px] font-medium">
+          Project name
+          <input name="name" required maxLength={120} className={field} />
+        </label>
+        <label className="flex flex-col gap-2 text-[13px] font-medium">
+          Web address (optional)
+          <input name="slug" maxLength={80} placeholder="e.g. my-project" className={field} />
+        </label>
+        <button type="submit" className={`${button} w-fit`}>New project</button>
+      </form>
+    </details>
+  );
+}
 
 export default async function AdminProjects({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   await requireToken();
   const { saved, error } = await searchParams;
-  const rows = (
-    await query<Omit<Row, "published"> & { published: number }>(
-      "SELECT slug, name, tagline, category, role, platform, status, published, cover_url FROM projects ORDER BY sort_order ASC, name ASC",
-    )
-  ).map((r) => ({ ...r, published: Boolean(r.published) }));
+  const rows = await query<Row>(
+    "SELECT slug, name, published, featured, sort_order, cover_url, problem, my_role, outcome FROM projects ORDER BY sort_order ASC, name ASC",
+  );
+
+  const live = rows.filter((r) => r.published).length;
+  const draft = rows.length - live;
+  const homepage = rows.filter((r) => r.published && r.featured).length;
+  const missingCover = rows.filter((r) => !r.cover_url).length;
+  const tiles = [
+    { label: "Live", value: String(live) },
+    { label: "Draft", value: String(draft) },
+    { label: "On homepage", value: `${homepage} of 3` },
+    { label: "Missing a cover", value: String(missingCover) },
+  ];
 
   return (
     <>
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <span className={kicker}>Portfolio</span>
-          <h1 className="mt-2 font-display text-[44px] font-normal leading-tight">Projects</h1>
+          <span className={kicker}>Projects</span>
+          <h1 className="mt-2 font-display text-[44px] font-normal leading-tight">Work</h1>
         </div>
+        <AddProject className="hidden md:block" />
       </div>
-      <form action={createProject} className="flex flex-col gap-4 bg-ivory p-6 md:flex-row md:items-end">
-        <label className="flex flex-1 flex-col gap-2 text-[13px] font-medium">
-          Project name
-          <input name="name" required maxLength={120} className="border border-[rgba(28,24,19,0.36)] bg-ivory px-3.5 py-2.5 text-sm font-normal" />
-        </label>
-        <label className="flex flex-1 flex-col gap-2 text-[13px] font-medium">
-          Web address (optional)
-          <input name="slug" maxLength={80} placeholder="e.g. my-project" className="border border-[rgba(28,24,19,0.36)] bg-ivory px-3.5 py-2.5 text-sm font-normal" />
-        </label>
-        <button type="submit" className="h-11 bg-gold px-6 text-sm font-medium text-ivory hover:bg-gold-deep md:shrink-0">
-          New project
-        </button>
-      </form>
+
       {error ? <p className="text-sm text-[#9A3B2F]">{errors[error] ?? "Something went wrong."}</p> : null}
       {saved ? <p className="text-sm text-teal">Saved {saved}.</p> : null}
 
-      <div className="hidden overflow-x-auto bg-ivory md:block">
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr>
-              {["Project", "My role", "Platform", "Status", "Cover", ""].map((h) => (
-                <th key={h} className="bg-ivory px-[18px] py-4 text-left text-[11px] font-medium uppercase tracking-[0.22em] text-gold">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.slug} className="border-t border-[rgba(28,24,19,0.1)]">
-                <td className="px-[18px] py-4 align-middle">
-                  <div className="font-medium">{row.name}</div>
-                  <div className="text-xs text-[#5C5244]">
-                    {[row.category, row.tagline].filter(Boolean).join(" · ")}
-                  </div>
-                </td>
-                <td className="px-[18px] py-4 align-middle">{row.role ?? "—"}</td>
-                <td className="px-[18px] py-4 align-middle">{row.platform ?? "—"}</td>
-                <td className="px-[18px] py-4 align-middle">
-                  <span
-                    className={`inline-flex h-6 items-center px-2.5 text-[11px] font-semibold tracking-[0.04em] ${
-                      row.published ? "bg-ivory text-charcoal" : "bg-ivory text-[#5C5244] shadow-[inset_0_0_0_1px_rgba(154,107,47,0.5)]"
-                    }`}
-                  >
-                    {row.published ? "Live" : "Draft"}
-                  </span>
-                </td>
-                <td className="px-[18px] py-4 align-middle text-xs text-[#5C5244]">{row.cover_url ? "Added" : "Cover needed"}</td>
-                <td className="px-[18px] py-4 text-right align-middle">
-                  <Link href={`/admin/projects/${row.slug}`} className={action}>
-                    Edit
-                  </Link>
-                  <Link href={`/work/${row.slug}`} className={action}>
-                    Preview
-                  </Link>
-                  <form action={setPublished} className="inline">
-                    <input type="hidden" name="slug" value={row.slug} />
-                    <input type="hidden" name="published" value={row.published ? "false" : "true"} />
-                    <button type="submit" className={action}>
-                      {row.published ? "Unpublish" : "Publish"}
-                    </button>
-                  </form>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {tiles.map((t) => (
+          <div key={t.label} className="flex flex-col gap-1.5 border border-[rgba(28,24,19,0.36)] p-4">
+            <span className="text-xs">{t.label}</span>
+            <span className="font-display text-[30px] leading-none">{t.value}</span>
+          </div>
+        ))}
       </div>
-      <div className="flex flex-col gap-4 md:hidden">
+
+      <div className="hidden border border-[rgba(28,24,19,0.36)] md:block">
+        <div className="grid grid-cols-[2.2fr_1fr_1fr_.8fr_1fr_1.2fr] gap-3 border-b border-[rgba(28,24,19,0.36)] px-[18px] py-3 text-xs">
+          <span>Project</span>
+          <span>Status</span>
+          <span>Homepage</span>
+          <span>Order</span>
+          <span>Cover</span>
+          <span>Case study</span>
+        </div>
         {rows.map((row) => (
-          <section key={row.slug} className="flex flex-col gap-2.5 bg-ivory p-[18px]">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="font-medium">{row.name}</div>
-                <div className="text-xs text-[#5C5244]">{[row.category, row.tagline].filter(Boolean).join(" · ")}</div>
-              </div>
-              <span
-                className={`inline-flex h-6 shrink-0 items-center px-2.5 text-[11px] font-semibold tracking-[0.04em] ${
-                  row.published ? "bg-ivory text-charcoal" : "bg-ivory text-[#5C5244] shadow-[inset_0_0_0_1px_rgba(154,107,47,0.5)]"
-                }`}
-              >
-                {row.published ? "Live" : "Draft"}
-              </span>
+          <div key={row.slug} className="grid grid-cols-[2.2fr_1fr_1fr_.8fr_1fr_1.2fr] items-center gap-3 border-b border-[rgba(28,24,19,0.36)] px-[18px] py-3.5 text-sm last:border-b-0">
+            <Link href={`/admin/projects/${row.slug}`} className="min-w-0 hover:text-gold-deep">{row.name}</Link>
+            <span><Pill>{row.published ? "Live" : "Draft"}</Pill></span>
+            <span><HomepageToggle row={row} /></span>
+            <span>{row.sort_order}</span>
+            <span>{row.cover_url ? "Set" : "Missing"}</span>
+            <span>{caseStudy(row)}</span>
+          </div>
+        ))}
+        {rows.length === 0 ? <p className="px-[18px] py-4 text-sm">No projects yet.</p> : null}
+      </div>
+
+      <div className="flex flex-col gap-3 md:hidden">
+        {rows.map((row) => (
+          <section key={row.slug} className="flex flex-col gap-0 border border-[rgba(28,24,19,0.36)] px-4">
+            <div className="flex items-center justify-between gap-3 border-b border-[rgba(28,24,19,0.36)] py-3">
+              <Link href={`/admin/projects/${row.slug}`}>{row.name}</Link>
+              <Pill>{row.published ? "Live" : "Draft"}</Pill>
             </div>
-            <div className="text-[13px] text-[#1c1813]">
-              Role: {row.role ?? "—"} · Platform: {row.platform ?? "—"} · {row.cover_url ? "Added cover" : "Cover needed"}
-            </div>
-            <div>
-              <Link href={`/admin/projects/${row.slug}`} className={action}>
-                Edit
-              </Link>
-              <Link href={`/work/${row.slug}`} className={action}>
-                Preview
-              </Link>
-              <form action={setPublished} className="inline">
-                <input type="hidden" name="slug" value={row.slug} />
-                <input type="hidden" name="published" value={row.published ? "false" : "true"} />
-                <button type="submit" className={action}>
-                  {row.published ? "Unpublish" : "Publish"}
-                </button>
-              </form>
+            <div className="flex items-center justify-between gap-3 py-3 text-sm">
+              <span>Homepage</span>
+              <HomepageToggle row={row} />
             </div>
           </section>
         ))}
+        <AddProject className="md:hidden [&>summary]:w-full [&>summary]:justify-center" />
       </div>
-      <p className="text-xs text-[#5C5244]">
-        Only projects marked Live appear on the public site. Drafts are never shown to visitors. Each project&apos;s case study uses the fields in its editor.
-      </p>
+
+      <p className="text-xs">The homepage shows selected projects in this order. Draft projects never appear on the site.</p>
     </>
   );
 }

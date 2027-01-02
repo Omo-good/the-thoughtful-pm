@@ -44,6 +44,23 @@ export async function setPublished(formData: FormData) {
   revalidatePath("/admin/projects");
 }
 
+// The homepage shows three projects, so a fourth cannot be switched on until one is switched off.
+export async function setHomepage(formData: FormData) {
+  await requireToken();
+  const slug = String(formData.get("slug") ?? "");
+  const featured = formData.get("featured") === "true";
+  if (featured) {
+    const count = await query<{ n: number }>(
+      "SELECT COUNT(*) AS n FROM projects WHERE featured = 1 AND published = 1 AND slug <> ?",
+      [slug],
+    );
+    if ((count[0]?.n ?? 0) >= 3) redirect("/admin/projects?error=homepage");
+  }
+  await updateRow("projects", "slug", slug, { featured });
+  revalidatePublic();
+  revalidatePath("/admin/projects");
+}
+
 // Keeps only http(s) links, so a typed link cannot point anywhere unexpected.
 function safeLink(value: FormDataEntryValue | null): string | null {
   const text = String(value ?? "").trim();
