@@ -5,7 +5,6 @@ import { CaseStudySections, type CaseSection } from "./CaseStudySections";
 // Case study layout, as on the approved Case study boards (desktop and mobile).
 // Sections appear only when their content exists, and the "On this page" list follows them.
 const body = "text-[16px] leading-[1.7] text-charcoal md:text-[22px] md:leading-[1.8]";
-const rule = "border-t border-[rgba(28,24,19,0.36)] pt-4 md:pt-6";
 const frame =
   "cs-picture relative overflow-hidden rounded-[36px] border-[10px] border-charcoal bg-ivory md:rounded-[44px] md:border-[12px]";
 
@@ -96,10 +95,10 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
       content: (
         <>
           <h2 className={h2}>Strategy and scope</h2>
-          <ul className="grid gap-6 md:grid-cols-3 md:gap-12">
+          <ul className="grid gap-6 md:grid-cols-3">
             {project.points.map((point) => (
-              <li key={point} className={rule}>
-                <p className="font-display text-[24px] leading-[1.2] md:text-[26px]">{point}</p>
+              <li key={point} className="flex border border-[rgba(28,24,19,0.36)] p-8 md:min-h-[260px] md:p-10">
+                <p className="m-0 self-end font-display text-[26px] leading-[1.2] md:text-[30px]">{point}</p>
               </li>
             ))}
           </ul>
