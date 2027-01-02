@@ -95,7 +95,27 @@ function parseShots(value: FormDataEntryValue | null): Shot[] {
 
 export async function saveProject(formData: FormData) {
   await requireToken();
-  const slug = String(formData.get("slug") ?? "");
+  let slug = String(formData.get("slug") ?? "");
+
+  // A new project is created as a draft first, then saved like any other.
+  if (formData.get("mode") === "new") {
+    const name = String(formData.get("name") ?? "").trim().slice(0, 120);
+    slug = String(formData.get("slug") || name)
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80);
+    if (!name || !slug) redirect("/admin/projects/new?error=missing");
+    const existing = await query("SELECT slug FROM projects WHERE slug = ?", [slug]);
+    if (existing.length > 0) redirect("/admin/projects/new?error=taken");
+    const last = await query<{ sort_order: number }>("SELECT sort_order FROM projects ORDER BY sort_order DESC LIMIT 1");
+    const created = await query(
+      "INSERT INTO projects (slug, name, tagline, status, published, featured, sort_order) VALUES (?, ?, '', 'Concept', 0, 0, ?)",
+      [slug, name, (last[0]?.sort_order ?? 0) + 1],
+    ).then(() => true, () => false);
+    if (!created) redirect("/admin/projects/new?error=failed");
+  }
 
   // Images: a new upload replaces the URL; otherwise the typed or current URL is kept.
   let uploadFailed = false;

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireToken } from "@/lib/admin";
 import { query } from "@/lib/db";
-import { createProject, setHomepage } from "../actions";
+import { setHomepage } from "../actions";
 
 type Row = {
   slug: string;
@@ -17,7 +17,6 @@ type Row = {
 
 const kicker = "text-[11px] font-medium uppercase tracking-[0.2em] text-gold-deep";
 const button = "inline-flex h-10 cursor-pointer items-center bg-gold px-5 text-[13px] font-medium text-ivory hover:bg-gold-deep";
-const field = "border border-[rgba(28,24,19,0.36)] bg-ivory px-3.5 py-2.5 text-sm font-normal";
 const errors: Record<string, string> = {
   missing: "Add a project name.",
   taken: "A project with this web address already exists. Choose a different one.",
@@ -54,20 +53,7 @@ function HomepageToggle({ row }: { row: Row }) {
 
 function AddProject({ className }: { className: string }) {
   return (
-    <details className={className}>
-      <summary className={`${button} list-none`}>Add project</summary>
-      <form action={createProject} className="mt-3 flex flex-col gap-3 bg-ivory p-5">
-        <label className="flex flex-col gap-2 text-[13px] font-medium">
-          Project name
-          <input name="name" required maxLength={120} className={field} />
-        </label>
-        <label className="flex flex-col gap-2 text-[13px] font-medium">
-          Web address (optional)
-          <input name="slug" maxLength={80} placeholder="e.g. my-project" className={field} />
-        </label>
-        <button type="submit" className={`${button} w-fit`}>New project</button>
-      </form>
-    </details>
+    <Link href="/admin/projects/new" className={`${button} ${className}`}>Add project</Link>
   );
 }
 
