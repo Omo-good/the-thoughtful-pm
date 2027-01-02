@@ -31,6 +31,8 @@ export interface Service {
   howItWorks?: string | null;
   /** Icon on the Services card. Chosen in the back office. */
   icon?: ServiceIconKey | null;
+  /** Uploaded icon, shown instead of the built-in one. */
+  iconUrl?: string | null;
 }
 
 export const services: Service[] = [

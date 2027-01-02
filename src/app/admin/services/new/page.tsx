@@ -3,23 +3,16 @@ import { requireToken } from "@/lib/admin";
 import { saveService } from "../../actions";
 import { SaveButton } from "../../SaveButton";
 import { ServiceItems } from "../../ServiceItems";
+import { IconPicker } from "../../IconPicker";
+import { listCustomIcons } from "@/lib/service-icons";
 
 // Matches the New service board. Fields on the board only; prices and the icon are added on the Edit service page.
 const card = "flex flex-col gap-[18px] bg-white p-7";
-const stroke = (active: boolean) => (active ? "#9a6b2f" : "#1c1813");
-const icons: { key: string; name: string; svg: () => React.ReactNode }[] = [
-  { key: "document", name: "Document", svg: () => (<><rect x="8" y="6" width="24" height="28" rx="2" /><path d="M14 14h12M14 20h12M14 26h7" /></>) },
-  { key: "target", name: "Target", svg: () => (<><circle cx="20" cy="20" r="12" /><circle cx="20" cy="20" r="5" /></>) },
-  { key: "search", name: "Search", svg: () => (<><circle cx="18" cy="18" r="9" /><path d="M25 25l8 8" /></>) },
-  { key: "people", name: "People", svg: () => (<><circle cx="15" cy="15" r="5" /><circle cx="27" cy="16" r="4" /><path d="M6 32c1-6 5-9 9-9s8 3 9 9M24 27c3 0 7 2 8 6" /></>) },
-  { key: "mentor", name: "Mentor", svg: () => (<><path d="M6 14l14-6 14 6-14 6z" /><path d="M12 17v7c0 2 4 4 8 4s8-2 8-4v-7" /></>) },
-];
 const label = "flex flex-col gap-2 text-[13px] font-medium";
 const input = "w-full border border-[rgba(28,24,19,0.2)] bg-[#FAF7F0] px-3.5 py-2.5 text-sm font-normal text-charcoal";
 const help = "text-xs font-normal text-[#5C5244]";
 const ghost = "inline-flex h-11 items-center border border-gold px-[22px] text-sm font-medium text-[#7a5219]";
 const solid = "inline-flex h-11 items-center bg-gold px-[22px] text-sm font-medium text-ivory hover:bg-gold-deep";
-
 function Toggle({ name, label: text, checked }: { name: string; label: string; checked: boolean }) {
   return (
     <label className="flex items-center justify-between gap-4 text-[13px] font-medium">
@@ -36,6 +29,7 @@ function Toggle({ name, label: text, checked }: { name: string; label: string; c
 export default async function NewService({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   await requireToken();
   const { error } = await searchParams;
+  const customs = await listCustomIcons();
 
   return (
     <form action={saveService} className="flex flex-col gap-7">
@@ -65,26 +59,7 @@ export default async function NewService({ searchParams }: { searchParams: Promi
             Service name
             <input name="name" required className={input} />
           </label>
-          <div className="flex flex-col gap-2 text-[13px] font-medium">
-            Icon
-            <div className="flex flex-wrap gap-2.5">
-              {icons.map((icon, i) => {
-                const active = i === 0;
-                return (
-                  <label key={icon.key} className="cursor-pointer">
-                    <input type="radio" name="icon_key" value={icon.key} defaultChecked={active} className="peer sr-only" />
-                    <span className="flex w-[84px] flex-col items-center gap-1.5 rounded-lg border border-[rgba(28,24,19,0.36)] py-2.5 text-[11px] peer-checked:border-gold">
-                      <svg width="28" height="28" viewBox="0 0 40 40" fill="none" stroke={stroke(active)} strokeWidth="1.4">
-                        {icon.svg()}
-                      </svg>
-                      {icon.name}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-            <span className={help}>Choose one. Shown on the service card and at the top of its details. Services without one show the default.</span>
-          </div>
+          <IconPicker initialCustom={customs} defaultKey="document" canAdd />
           <label className={label}>
             Short description
             <textarea name="short_name" rows={2} className={input} />

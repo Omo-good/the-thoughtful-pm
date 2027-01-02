@@ -3,6 +3,7 @@ import { projects as localProjects, type Project } from "@/data/projects";
 import { services as localServices, serviceIconKeys, type Service, type ServiceIconKey } from "@/data/services";
 import { siteConfig } from "@/data/site-config";
 import { query } from "@/lib/db";
+import { listCustomIcons } from "@/lib/service-icons";
 
 /**
  * Reads the back office from MySQL (Hostinger).
@@ -113,7 +114,7 @@ function howItWorksFor(row: ServiceRow): { howItWorks?: string } {
   return row.how_it_works ? { howItWorks: row.how_it_works } : {};
 }
 
-function toService(row: ServiceRow): Service {
+function toService(row: ServiceRow, customIcons: Map<string, string> = new Map()): Service {
   // The services table has no summary column yet, so the summary comes from the local service data.
   const summary = localServices.find((s) => s.slug === row.slug)?.summary ?? row.problem;
   return {
@@ -132,6 +133,7 @@ function toService(row: ServiceRow): Service {
     // Column missing (undefined): keep the local text. Column present: the back-office value; blank means no section.
     ...howItWorksFor(row),
     ...iconFor(row),
+    iconUrl: customIcons.get(row.icon_key ?? "") ?? null,
   };
 }
 
@@ -148,7 +150,10 @@ export async function getServices(): Promise<Service[]> {
       // The newer columns are not in the database yet: read the rest and use the local text and icons.
       rows = await query<ServiceRow>(`SELECT ${columns} ${from}`);
     }
-    if (rows.length > 0) return rows.map(toService);
+    if (rows.length > 0) {
+      const customIcons = new Map((await listCustomIcons()).map((i) => [i.key, i.url] as const));
+      return rows.map((row) => toService(row, customIcons));
+    }
   } catch {
     // Database unavailable: use the local list below.
   }

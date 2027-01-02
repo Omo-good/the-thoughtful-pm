@@ -62,9 +62,14 @@ export function ServiceList({ services, showPrices }: Props) {
             key={service.slug}
             className="group relative flex cursor-pointer flex-col gap-5 rounded-[6px] border border-[rgba(28,24,19,0.36)] bg-ivory p-8 transition-colors duration-200 hover:border-gold hover:bg-[#efe6d4] active:border-gold active:bg-[#efe6d4] motion-reduce:transition-none md:gap-[18px] md:p-9"
           >
-            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true" className="text-gold">
-              {serviceIcons[service.icon ?? "document"]}
-            </svg>
+            {service.iconUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={service.iconUrl} alt="" width={40} height={40} className="h-10 w-10 object-contain" />
+            ) : (
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true" className="text-gold">
+                {serviceIcons[service.icon ?? "document"]}
+              </svg>
+            )}
             <h2 className="font-display text-[28px] leading-[1.15] md:text-[32px]">
               {/* The button's ::after covers the whole card, so a tap anywhere opens the modal. */}
               <button
