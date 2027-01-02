@@ -78,14 +78,15 @@ export default async function ServicesPage() {
         </ol>
       </section>
 
-      <section className="mt-24 flex flex-col gap-10 border-y border-[rgba(28,24,19,0.36)] px-6 py-16 md:mt-[120px] md:flex-row md:items-center md:justify-between md:gap-16 md:px-[110px] md:py-16">
-        <div className="flex flex-col gap-4">
-          <h2 className="max-w-[760px] font-display text-[clamp(2.5rem,5vw,3.25rem)] font-normal leading-[1.1]">Have something worth building?</h2>
-          <p className="max-w-[640px] text-[16px] leading-[1.7] text-charcoal md:text-[18px]">
+      {/* Closing: the same boxed panel as the homepage and About. */}
+      <section className="mx-6 mt-20 flex flex-col items-start gap-8 border border-[rgba(28,24,19,0.36)] p-8 md:mx-[110px] md:mt-[120px] md:flex-row md:items-center md:justify-between md:gap-16 md:p-[60px]">
+        <div className="flex min-w-0 flex-col gap-5 md:flex-1">
+          <h2 className="font-display text-[32px] font-normal leading-[1.15] md:text-[52px] md:leading-[1.1]">Have something worth building?</h2>
+          <p className="max-w-[640px] text-base leading-[1.6] text-[#4A4034] md:text-lg">
             Let&apos;s talk about your product, the challenges you&apos;re facing and how thoughtful product support can help.
           </p>
         </div>
-        <Link href="/contact" className="inline-flex h-14 shrink-0 items-center self-start bg-gold px-8 text-[15px] text-ivory hover:bg-gold-deep md:self-auto">
+        <Link href="/contact" className="inline-flex h-14 shrink-0 items-center justify-center bg-gold px-10 text-[15px] font-medium text-ivory hover:bg-gold-deep md:h-16">
           Let&apos;s work together
         </Link>
       </section>
