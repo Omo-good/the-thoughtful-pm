@@ -98,7 +98,7 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
           <ul className="grid gap-6 md:grid-cols-3">
             {project.points.map((point) => (
               <li key={point} className="flex border border-[rgba(28,24,19,0.36)] p-8 md:min-h-[260px] md:p-10">
-                <p className="m-0 self-end font-display text-[26px] leading-[1.2] md:text-[30px]">{point}</p>
+                <p className="m-0 self-end font-display text-[20px] leading-[1.25] md:text-[22px]">{point}</p>
               </li>
             ))}
           </ul>
