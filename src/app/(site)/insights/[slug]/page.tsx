@@ -83,13 +83,6 @@ export default async function InsightArticlePage({ params }: { params: Params })
       <JsonLd data={articleJsonLd} />
 
       <article aria-labelledby="article-title" className="px-6 pb-20 pt-10 md:px-[110px] md:pt-10">
-        <p className="text-sm text-charcoal md:text-[15px]">
-          <Link href="/insights" className="text-charcoal hover:text-gold">
-            Insights
-          </Link>{" "}
-          / {insightCategoryName(article)}
-        </p>
-
         <div className="md:grid md:grid-cols-[minmax(0,1fr)_300px] md:items-start md:gap-24 md:pt-10">
           <div className="min-w-0">
             <p className="flex flex-wrap gap-x-3 text-sm text-charcoal md:text-[15px]">
