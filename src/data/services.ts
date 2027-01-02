@@ -8,6 +8,10 @@ export interface ServicePrice {
   unit?: string;
 }
 
+/** Line icons available for a service. The default is used when a service has none. */
+export const serviceIconKeys = ["document", "target", "search", "people", "mentor"] as const;
+export type ServiceIconKey = (typeof serviceIconKeys)[number];
+
 export interface Service {
   slug: string;
   name: string;
@@ -25,6 +29,8 @@ export interface Service {
   note?: string;
   /** How the engagement runs, shown in the service modal. Paragraphs are separated by a blank line. Edited in the back office. */
   howItWorks?: string | null;
+  /** Icon on the Services card. Chosen in the back office. */
+  icon?: ServiceIconKey | null;
 }
 
 export const services: Service[] = [
@@ -52,6 +58,7 @@ export const services: Service[] = [
     duration: "5–7 working days",
     ctaLabel: "Request This Service",
     enquiryValue: "PRD & Requirements Sprint",
+    icon: "document",
     howItWorks: "We start by learning about your product, your users and the problem you are solving.\n\nWe then agree the objectives and priorities, and turn them into requirements, user stories and acceptance criteria that developers and designers can build from.\n\nThe sprint takes 5–7 working days and ends with a development-ready document you can hand over.",
   },
   {
@@ -77,6 +84,7 @@ export const services: Service[] = [
     duration: "7–10 working days",
     ctaLabel: "Plan My MVP",
     enquiryValue: "Product Discovery & MVP Planning",
+    icon: "target",
     howItWorks: "We begin by understanding the business, the users and the challenges behind the idea.\n\nNext we define the problem and the opportunities worth pursuing, then agree what the first release should and should not include.\n\nThe work takes 7–10 working days and ends with a focused MVP plan and a prioritised roadmap.",
   },
   {
@@ -100,6 +108,7 @@ export const services: Service[] = [
     duration: "3–5 working days",
     ctaLabel: "Request an Audit",
     enquiryValue: "Product Audit",
+    icon: "search",
     howItWorks: "We review the product as it is today, looking at how it works for users and where it falls short.\n\nWe then identify the gaps, explain what each one costs, and rank the improvements by value and effort.\n\nThe audit takes 3–5 working days and ends with a clear report of findings and next steps.",
   },
   {
@@ -123,6 +132,7 @@ export const services: Service[] = [
     duration: null,
     ctaLabel: "Discuss an Engagement",
     enquiryValue: "Fractional Product Management",
+    icon: "people",
     howItWorks: "We agree the goals, the priorities and how we will work together at the start.\n\nI then lead the product work week to week, supporting decisions, planning, requirements and delivery with your team.\n\nWe review outcomes regularly and decide together what comes next.",
     note: "Engagement hours, availability, scope and responsibilities are agreed before commencement.",
   },

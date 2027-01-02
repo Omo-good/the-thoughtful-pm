@@ -3,33 +3,33 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import type { Service } from "@/data/services";
+import type { Service, ServiceIconKey } from "@/data/services";
 
 // Icons from the approved Services boards, matched by service slug.
-const serviceIcons: Record<string, ReactNode> = {
-  "prd-requirements-sprint": (
+const serviceIcons: Record<ServiceIconKey, ReactNode> = {
+  document: (
     <path d="M12 6h16v28H12zM16 14h8M16 20h8M16 26h5" />
   ),
-  "product-discovery-mvp": (
+  target: (
     <>
       <circle cx="20" cy="20" r="12" />
       <circle cx="20" cy="20" r="5" />
     </>
   ),
-  "product-audit": (
+  search: (
     <>
       <circle cx="18" cy="18" r="9" />
       <path d="M25 25l8 8" />
     </>
   ),
-  "fractional-product-management": (
+  people: (
     <>
       <circle cx="15" cy="15" r="5" />
       <circle cx="27" cy="16" r="4" />
       <path d="M6 32c1-6 5-9 9-9s8 3 9 9M24 27c3 0 7 2 8 6" />
     </>
   ),
-  "product-management-mentorship": (
+  mentor: (
     <>
       <path d="M6 14l14-6 14 6-14 6z" />
       <path d="M12 17v7c0 2 4 4 8 4s8-2 8-4v-7" />
@@ -60,12 +60,24 @@ export function ServiceList({ services, showPrices }: Props) {
         {services.map((service) => (
           <li
             key={service.slug}
-            className="flex flex-col gap-5 rounded-[6px] border border-[rgba(28,24,19,0.36)] bg-ivory p-8 md:gap-[18px] md:p-9"
+            className="relative flex cursor-pointer flex-col gap-5 rounded-[6px] border border-[rgba(28,24,19,0.36)] bg-ivory p-8 md:gap-[18px] md:p-9"
           >
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true" className="text-gold">
-              {serviceIcons[service.slug] ?? null}
+              {serviceIcons[service.icon ?? "document"]}
             </svg>
-            <h2 className="font-display text-[28px] leading-[1.15] md:text-[32px]">{service.name}</h2>
+            <h2 className="font-display text-[28px] leading-[1.15] md:text-[32px]">
+              {/* The button's ::after covers the whole card, so a tap anywhere opens the modal. */}
+              <button
+                type="button"
+                onClick={(event) => {
+                  triggerRef.current = event.currentTarget;
+                  setOpenSlug(service.slug);
+                }}
+                className="text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-gold"
+              >
+                {service.name}
+              </button>
+            </h2>
             <p className="text-[16px] leading-[1.7] text-charcoal">{service.summary}</p>
             {showPrices ? (
               <p className="text-sm text-charcoal">
@@ -73,16 +85,6 @@ export function ServiceList({ services, showPrices }: Props) {
                 {service.price.unit ? ` ${service.price.unit}` : ""}
               </p>
             ) : null}
-            <button
-              type="button"
-              onClick={(event) => {
-                triggerRef.current = event.currentTarget;
-                setOpenSlug(service.slug);
-              }}
-              className="mt-auto self-start border-b border-gold pb-1 text-[15px] text-gold"
-            >
-              Explore service
-            </button>
           </li>
         ))}
       </ol>
