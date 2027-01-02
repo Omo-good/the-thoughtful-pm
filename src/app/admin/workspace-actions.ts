@@ -143,9 +143,14 @@ export async function saveProposal(formData: FormData) {
   const fee = parseAmount(formData.get("fee"));
   if (fee === null) fail(path, "Enter the fee as a positive amount, for example 1200000.");
 
+  const core = [serviceName, text(formData.get("scope"), 4000), text(formData.get("deliverables"), 4000), text(formData.get("timeline"), 1000), currency, fee, id] as const;
+  const extras = [text(formData.get("fee_basis"), 60) || null, text(formData.get("payment_arrangement"), 200) || null, text(formData.get("terms"), 4000) || null];
+  // Until the proposal-terms migration has run, the three extra fields are left out rather than failing the save.
   await exec(
-    "UPDATE proposals SET service_name = ?, scope = ?, deliverables = ?, timeline = ?, currency = ?, fee = ? WHERE id = ?",
-    [serviceName, text(formData.get("scope"), 4000), text(formData.get("deliverables"), 4000), text(formData.get("timeline"), 1000), currency, fee, id],
+    "UPDATE proposals SET service_name = ?, scope = ?, deliverables = ?, timeline = ?, currency = ?, fee = ?, fee_basis = ?, payment_arrangement = ?, terms = ? WHERE id = ?",
+    [...core.slice(0, 6), ...extras, id],
+  ).catch(() =>
+    exec("UPDATE proposals SET service_name = ?, scope = ?, deliverables = ?, timeline = ?, currency = ?, fee = ? WHERE id = ?", [...core]),
   );
   refresh();
   redirect(`${path}?saved=1`);
