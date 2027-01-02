@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { SERVICE_OPTIONS, validateEnquiry, type EnquiryErrors } from "@/lib/validation";
 
 export interface ServiceChoice {
@@ -50,8 +50,10 @@ interface ContactFormProps {
   serviceChoices?: ServiceChoice[];
 }
 
+/* Matches the Contact boards: gold-outlined ivory fields, 6px corners, 48px high. */
 const inputClass =
-  "mt-2 w-full min-h-12 border border-[rgba(28,24,19,0.22)] bg-sand px-4 py-3 text-[15px] text-chocolate placeholder:text-muted focus:border-gold";
+  "block h-12 w-full rounded-md border border-gold bg-ivory px-4 text-[15px] text-charcoal placeholder:text-muted focus:outline-2 focus:outline-offset-2 focus:outline-gold-deep";
+const textAreaClass = `${inputClass} h-[112px] py-3`;
 
 export function ContactForm({ initialService, fallbackEmail, serviceChoices }: ContactFormProps) {
   const choices: ServiceChoice[] = serviceChoices ?? SERVICE_OPTIONS.map((option) => ({ value: option, label: option }));
@@ -130,39 +132,44 @@ export function ContactForm({ initialService, fallbackEmail, serviceChoices }: C
 
   if (status === "success") {
     return (
-      <div role="status" className="card p-8">
-        <h2 className="text-3xl">Enquiry received</h2>
-        <p className="mt-4 text-charcoal/90">{message}</p>
+      <div role="status" className="border border-[rgba(28,24,19,0.36)] bg-ivory p-8 md:p-[60px]">
+        <h2 className="font-display text-[32px] font-normal leading-[1.1] text-charcoal md:text-[40px]">Enquiry received</h2>
+        <p className="mt-4 text-[15px] leading-[1.6] text-charcoal">{message}</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-6" aria-describedby="form-status">
-      <p id="form-status" role="status" aria-live="polite" className={status === "error" || status === "unavailable" ? "text-clay font-medium" : "sr-only"}>
+    <form
+      onSubmit={onSubmit}
+      noValidate
+      className="grid gap-5 rounded-xl border border-[rgba(28,24,19,0.36)] bg-ivory p-7 md:gap-[22px] md:p-[56px_60px]"
+      aria-describedby="form-status"
+    >
+      <p id="form-status" role="status" aria-live="polite" className={status === "error" || status === "unavailable" ? "text-[15px] font-medium text-gold-deep" : "sr-only"}>
         {message}
       </p>
 
       {status === "unavailable" && fallbackEmail ? (
-        <p className="card p-4">
+        <p className="border border-[rgba(28,24,19,0.36)] p-4 text-[15px] text-charcoal">
           You can also email me directly at{" "}
-          <a className="font-medium text-teal underline" href={`mailto:${fallbackEmail}`}>
+          <a className="font-medium text-gold-deep underline" href={`mailto:${fallbackEmail}`}>
             {fallbackEmail}
           </a>
           .
         </p>
       ) : null}
 
-      <div className="grid gap-[22px] md:grid-cols-2">
-        <Field label="Full name" id="fullName" error={errors.fullName} describedBy={describedBy("fullName")}>
+      <div className="grid gap-5 md:grid-cols-2 md:gap-[22px]">
+        <Field label="Full name" id="fullName" required error={errors.fullName} describedBy={describedBy("fullName")}>
           <input id="fullName" name="fullName" type="text" autoComplete="name" required value={values.fullName} onChange={(e) => update("fullName", e.target.value)} className={inputClass} aria-invalid={Boolean(errors.fullName)} aria-describedby={describedBy("fullName")} />
         </Field>
-        <Field label="Email address" id="email" error={errors.email} describedBy={describedBy("email")}>
+        <Field label="Email address" id="email" required error={errors.email} describedBy={describedBy("email")}>
           <input id="email" name="email" type="email" autoComplete="email" inputMode="email" required value={values.email} onChange={(e) => update("email", e.target.value)} className={inputClass} aria-invalid={Boolean(errors.email)} aria-describedby={describedBy("email")} />
         </Field>
       </div>
 
-      <Field label="Company or startup name" id="company" error={errors.company} describedBy={describedBy("company")}>
+      <Field label="Company or startup name" id="company" optional error={errors.company} describedBy={describedBy("company")}>
         <input id="company" name="company" type="text" autoComplete="organization" value={values.company} onChange={(e) => update("company", e.target.value)} className={inputClass} />
       </Field>
 
@@ -170,19 +177,12 @@ export function ContactForm({ initialService, fallbackEmail, serviceChoices }: C
         <input id="building" name="building" type="text" value={values.building} onChange={(e) => update("building", e.target.value)} className={inputClass} aria-invalid={Boolean(errors.building)} aria-describedby={describedBy("building")} />
       </Field>
 
-      <Field label="What kind of help do you need?" id="serviceRequired" error={errors.serviceRequired} describedBy={describedBy("serviceRequired")}>
-        <select id="serviceRequired" name="serviceRequired" required value={values.serviceRequired} onChange={(e) => update("serviceRequired", e.target.value)} className={inputClass} aria-invalid={Boolean(errors.serviceRequired)} aria-describedby={describedBy("serviceRequired")}>
-          <option value="">Select a service</option>
-          {choices.map((choice) => (
-            <option key={choice.value} value={choice.value}>
-              {choice.label}
-            </option>
-          ))}
-        </select>
+      <Field label="What kind of help do you need?" id="serviceRequired" required error={errors.serviceRequired} describedBy={describedBy("serviceRequired")}>
+        <ServiceSelect id="serviceRequired" choices={choices} value={values.serviceRequired} onChange={(value) => update("serviceRequired", value)} describedBy={describedBy("serviceRequired")} />
       </Field>
 
-      <Field label="Anything else you'd like me to know? (optional)" id="projectDescription" error={errors.projectDescription} describedBy={describedBy("projectDescription")}>
-        <textarea id="projectDescription" name="projectDescription" rows={4} value={values.projectDescription} onChange={(e) => update("projectDescription", e.target.value)} className={inputClass} aria-invalid={Boolean(errors.projectDescription)} aria-describedby={describedBy("projectDescription")} />
+      <Field label="Anything else you'd like me to know?" id="projectDescription" optional error={errors.projectDescription} describedBy={describedBy("projectDescription")}>
+        <textarea id="projectDescription" name="projectDescription" rows={4} value={values.projectDescription} onChange={(e) => update("projectDescription", e.target.value)} className={textAreaClass} aria-invalid={Boolean(errors.projectDescription)} aria-describedby={describedBy("projectDescription")} />
       </Field>
 
       {/* Honeypot: hidden from people and assistive technology. Bots tend to fill it in. */}
@@ -195,27 +195,39 @@ export function ContactForm({ initialService, fallbackEmail, serviceChoices }: C
 
       <div>
         <div className="flex items-start gap-3">
-          <input id="privacyConsent" name="privacyConsent" type="checkbox" required checked={values.privacyConsent} onChange={(e) => update("privacyConsent", e.target.checked)} className="mt-1.5 h-5 w-5 accent-teal" aria-invalid={Boolean(errors.privacyConsent)} aria-describedby={describedBy("privacyConsent")} />
-          <label htmlFor="privacyConsent" className="text-charcoal/90">
+          <input
+            id="privacyConsent"
+            name="privacyConsent"
+            type="checkbox"
+            required
+            checked={values.privacyConsent}
+            onChange={(e) => update("privacyConsent", e.target.checked)}
+            className="mt-[3px] h-5 w-5 shrink-0 cursor-pointer appearance-none rounded border border-[rgba(28,24,19,0.4)] bg-ivory checked:border-gold checked:bg-gold"
+            aria-invalid={Boolean(errors.privacyConsent)}
+            aria-describedby={describedBy("privacyConsent")}
+          />
+          <label htmlFor="privacyConsent" className="text-[14px] leading-[1.5] text-charcoal md:text-[15px]">
             I have read the{" "}
-            <a href="/privacy" className="text-teal underline">
+            <a href="/privacy" className="text-gold-deep underline">
               Privacy Policy
             </a>{" "}
-            and agree that my details may be used to respond to this enquiry. <span className="text-muted">(required)</span>
+            and agree that my details may be used to respond to this enquiry. <span className="text-gold-deep">*</span>
           </label>
         </div>
         {errors.privacyConsent ? (
-          <p id={errorId("privacyConsent")} className="mt-2 text-sm font-medium text-clay">
+          <p id={errorId("privacyConsent")} className="mt-2 text-sm font-medium text-gold-deep">
             {errors.privacyConsent}
           </p>
         ) : null}
       </div>
 
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-6">
-        <p className="max-w-[320px] text-[13px] leading-[1.5] text-[#4A4034]">
-          Your details are used only to reply to your enquiry. See the privacy policy.
-        </p>
-        <button type="submit" disabled={status === "submitting"} className="inline-flex h-[58px] w-full shrink-0 items-center justify-center bg-gold px-10 text-[15px] font-medium text-ivory transition-colors hover:bg-gold-deep disabled:cursor-wait disabled:opacity-70 md:w-auto">
+        <p className="max-w-[300px] text-[12px] leading-[1.5] text-charcoal md:text-[13px]">Your details are used only to reply to your enquiry. See the privacy policy.</p>
+        <button
+          type="submit"
+          disabled={status === "submitting"}
+          className="inline-flex h-[54px] w-full shrink-0 items-center justify-center rounded-md bg-gold px-10 text-[15px] font-medium text-ivory transition-colors hover:bg-gold-deep disabled:cursor-wait disabled:opacity-70 md:h-14 md:w-auto"
+        >
           {status === "submitting" ? "Sending…" : "Send enquiry"}
         </button>
       </div>
@@ -223,20 +235,130 @@ export function ContactForm({ initialService, fallbackEmail, serviceChoices }: C
   );
 }
 
-function Field({ label, id, required, error, describedBy, hint, children }: { label: string; id: string; required?: boolean; error?: string; describedBy?: string; hint?: string; children: React.ReactNode }) {
+/* Custom dropdown from the Contact boards. Opens in the flow below the trigger, like the board. */
+function ServiceSelect({
+  id,
+  choices,
+  value,
+  onChange,
+  describedBy,
+}: {
+  id: string;
+  choices: ServiceChoice[];
+  value: string;
+  onChange: (value: string) => void;
+  describedBy?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const listId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const selected = choices.find((choice) => choice.value === value);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointer(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointer);
+    return () => document.removeEventListener("mousedown", onPointer);
+  }, [open]);
+
+  function choose(index: number) {
+    const choice = choices[index];
+    if (!choice) return;
+    onChange(choice.value);
+    setOpen(false);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!open) {
+        setOpen(true);
+        return;
+      }
+      setActive((current) => (event.key === "ArrowDown" ? Math.min(current + 1, choices.length - 1) : Math.max(current - 1, 0)));
+    } else if (event.key === "Enter" || event.key === " ") {
+      if (open) {
+        event.preventDefault();
+        choose(active);
+      }
+    } else if (event.key === "Escape") {
+      setOpen(false);
+    }
+  }
+
   return (
-    <div>
-      <label htmlFor={id} className="flex flex-col gap-2 text-[13px] font-medium tracking-[0.04em] text-charcoal">
-        {label} {required ? <span className="text-muted">(required)</span> : null}
-      </label>
-      {hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-muted">
-          {hint}
-        </p>
+    <div ref={rootRef} className="relative">
+      <button
+        id={id}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-describedby={describedBy}
+        onClick={() => {
+          setActive(Math.max(0, choices.findIndex((choice) => choice.value === value)));
+          setOpen((current) => !current);
+        }}
+        onKeyDown={onKeyDown}
+        className={`flex h-[46px] w-full items-center justify-between rounded-md border border-gold bg-ivory px-4 text-left text-[14px] md:h-12 md:text-[15px] ${
+          selected ? "font-normal text-charcoal" : "font-normal text-[rgba(28,24,19,0.72)]"
+        } focus:outline-2 focus:outline-offset-2 focus:outline-gold-deep`}
+      >
+        {selected ? selected.label : "Select a service"}
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" className={`text-gold transition-transform ${open ? "rotate-180" : ""}`}>
+          <path d="M2 4l4 4 4-4" />
+        </svg>
+      </button>
+      {open ? (
+        <ul id={listId} role="listbox" aria-labelledby={id} className="mt-[-1px] block rounded-b-md border border-t-0 border-gold bg-ivory py-1.5">
+          {choices.map((choice, index) => (
+            <li
+              key={choice.value}
+              role="option"
+              aria-selected={choice.value === value}
+              onMouseEnter={() => setActive(index)}
+              onClick={() => choose(index)}
+              className={`cursor-pointer px-4 py-[10px] text-[14px] text-charcoal md:py-[11px] md:text-[15px] ${index === active ? "bg-[rgba(154,107,47,0.14)]" : ""}`}
+            >
+              {choice.label}
+            </li>
+          ))}
+        </ul>
       ) : null}
+    </div>
+  );
+}
+
+function Field({
+  label,
+  id,
+  required,
+  optional,
+  error,
+  describedBy,
+  children,
+}: {
+  label: string;
+  id: string;
+  required?: boolean;
+  optional?: boolean;
+  error?: string;
+  describedBy?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-[14px] font-medium text-charcoal">
+        {label}
+        {required ? <span className="text-gold-deep"> *</span> : null}
+        {optional ? <span className="font-normal"> (optional)</span> : null}
+      </label>
       {children}
       {error ? (
-        <p id={describedBy} className="mt-2 text-sm font-medium text-clay">
+        <p id={describedBy} className="text-sm font-medium text-gold-deep">
           {error}
         </p>
       ) : null}
