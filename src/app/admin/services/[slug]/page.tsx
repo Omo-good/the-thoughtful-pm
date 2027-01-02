@@ -8,7 +8,7 @@ type Service = {
   slug: string; name: string; short_name: string; target_customer: string; problem: string;
   deliverables: string[] | null; price_ngn: string; price_usd: string; price_unit: string | null;
   duration: string | null; cta_label: string; enquiry_value: string; note: string | null;
-  sort_order: number; visible: boolean;
+  sort_order: number; visible: boolean; accepting: boolean; fee_basis: string | null; payment_arrangement: string | null;
 };
 
 const card = "flex flex-col gap-[18px] bg-white p-7";
@@ -23,7 +23,7 @@ export default async function EditService({ params }: { params: Promise<{ slug: 
     "SELECT *, deliverables_json AS deliverables FROM services WHERE slug = ?",
     [slug],
   );
-  const s = asBools(rows[0], ["visible"]) as Service | undefined;
+  const s = asBools(rows[0], ["visible", "accepting"]) as Service | undefined;
   if (!s) notFound();
 
   return (
@@ -90,6 +90,10 @@ export default async function EditService({ params }: { params: Promise<{ slug: 
               <input name="price_unit" defaultValue={s.price_unit ?? ""} className={input} />
             </label>
             <label className={label}>
+              Fee basis (e.g. Fixed fee, Monthly package)
+              <input name="fee_basis" defaultValue={s.fee_basis ?? ""} className={input} />
+            </label>
+            <label className={label}>
               Duration
               <input name="duration" defaultValue={s.duration ?? ""} className={input} />
             </label>
@@ -101,6 +105,22 @@ export default async function EditService({ params }: { params: Promise<{ slug: 
               Enquiry value (must match the contact form)
               <input name="enquiry_value" defaultValue={s.enquiry_value} required className={input} />
             </label>
+          </div>
+
+          <div className={card}>
+            <h2 className="font-display text-2xl font-normal">Accepting proposals</h2>
+            <label className={label}>
+              Accepting
+              <select name="accepting" defaultValue={s.accepting === false ? "paused" : "open"} className={input}>
+                <option value="open">Open</option>
+                <option value="paused">Paused</option>
+              </select>
+            </label>
+            <p className="text-xs text-[#5C5244]">Paused services stay visible on the website but do not accept new proposals.</p>
+            <div className="flex flex-col gap-2 text-[13px] font-medium">
+              Payment arrangement
+              <p className="text-sm font-normal text-[#5C5244]">{s.payment_arrangement ?? "Read from the approved agreement. Editing it needs a documented change."}</p>
+            </div>
           </div>
 
           <div className={card}>

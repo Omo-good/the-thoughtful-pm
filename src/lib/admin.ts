@@ -91,7 +91,7 @@ const UPDATABLE: Record<string, string[]> = {
   ],
   services: [
     "name", "short_name", "target_customer", "problem", "deliverables", "price_ngn", "price_usd", "price_unit",
-    "duration", "cta_label", "enquiry_value", "note", "sort_order", "visible",
+    "duration", "cta_label", "enquiry_value", "note", "sort_order", "visible", "accepting", "fee_basis",
   ],
   site_settings: [
     "display_name", "brand_name", "email", "linkedin", "notification_email", "open_to_projects", "show_insights",

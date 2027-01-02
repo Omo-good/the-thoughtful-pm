@@ -242,6 +242,8 @@ export async function saveService(formData: FormData) {
     note: String(formData.get("note") ?? "").trim() || null,
     sort_order: Number.parseInt(String(formData.get("sort_order") ?? "0"), 10) || 0,
     visible: formData.get("visible") === "on",
+    accepting: formData.get("accepting") !== "paused",
+    fee_basis: String(formData.get("fee_basis") ?? "").trim() || null,
   };
   await updateRow("services", "slug", slug, body);
   revalidatePublic();
