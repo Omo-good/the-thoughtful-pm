@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { ServiceList } from "./ServiceList";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/metadata";
 import { getServices, getShowPrices } from "@/lib/back-office";
@@ -16,39 +16,6 @@ export const metadata: Metadata = buildMetadata({
   path: "/services",
 });
 
-
-// Icons from the approved Services boards, matched by service slug. Unknown services get the first icon.
-const serviceIcons: Record<string, ReactNode> = {
-  "prd-requirements-sprint": (
-    <path d="M12 6h16v28H12zM16 14h8M16 20h8M16 26h5" />
-  ),
-  "product-discovery-mvp": (
-    <>
-      <circle cx="20" cy="20" r="12" />
-      <circle cx="20" cy="20" r="5" />
-    </>
-  ),
-  "product-audit": (
-    <>
-      <circle cx="18" cy="18" r="9" />
-      <path d="M25 25l8 8" />
-    </>
-  ),
-  "fractional-product-management": (
-    <>
-      <circle cx="15" cy="15" r="5" />
-      <circle cx="27" cy="16" r="4" />
-      <path d="M6 32c1-6 5-9 9-9s8 3 9 9M24 27c3 0 7 2 8 6" />
-    </>
-  ),
-  "product-management-mentorship": (
-    <>
-      <path d="M6 14l14-6 14 6-14 6z" />
-      <path d="M12 17v7c0 2 4 4 8 4s8-2 8-4v-7" />
-    </>
-  ),
-};
-const fallbackIcon = serviceIcons["prd-requirements-sprint"];
 
 const howIWork = [
   { title: "Understand", text: "Learn about the business, users and challenges." },
@@ -95,29 +62,7 @@ export default async function ServicesPage() {
 
       {/* Service cards: three across, the rest beneath. */}
       <section id="services" className="scroll-mt-28 px-6 md:px-[110px]">
-        <ol className="grid gap-6 md:grid-cols-3 md:gap-8">
-          {services.map((service) => (
-            <li key={service.slug} className="flex flex-col gap-5 rounded-[6px] border border-[rgba(28,24,19,0.36)] bg-ivory p-8 md:gap-[18px] md:p-9">
-              <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true" className="text-gold">
-                {serviceIcons[service.slug] ?? fallbackIcon}
-              </svg>
-              <h2 className="font-display text-[28px] leading-[1.15] md:text-[32px]">{service.name}</h2>
-              <p className="text-[16px] leading-[1.7] text-charcoal">{service.summary}</p>
-              {showPrices ? (
-                <p className="text-sm text-charcoal">
-                  {service.price.ngn} · {service.price.usd}
-                  {service.price.unit ? ` ${service.price.unit}` : ""}
-                </p>
-              ) : null}
-              <Link
-                href={`/contact?service=${encodeURIComponent(service.enquiryValue)}`}
-                className="mt-auto self-start border-b border-gold pb-1 text-[15px] text-gold"
-              >
-                Explore service
-              </Link>
-            </li>
-          ))}
-        </ol>
+        <ServiceList services={services} showPrices={showPrices} />
       </section>
 
       {/* How I work: five steps along one line. */}
