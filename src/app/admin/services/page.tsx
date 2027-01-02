@@ -79,7 +79,7 @@ export default async function AdminServices({ searchParams }: { searchParams: Pr
         <table className="w-full border-collapse text-sm">
           <thead>
             <tr>
-              {["Service", "Fee basis", "Payment arrangement", "Accepting", "Proposals", ""].map((h, i) => (
+              {["Service", "Fee basis", "Price", "Payment arrangement", "Accepting", "Proposals", ""].map((h, i) => (
                 <th key={i} className="bg-[#FAF7F0] px-[18px] py-4 text-left text-[11px] font-medium uppercase tracking-[0.22em] text-gold">
                   {h}
                 </th>
@@ -95,6 +95,9 @@ export default async function AdminServices({ searchParams }: { searchParams: Pr
                   </Link>
                 </td>
                 <td className="px-[18px] py-4 align-middle">{row.fee_basis ?? "—"}</td>
+                <td className="px-[18px] py-4 align-middle text-sm">
+                  {[row.price_ngn, row.price_usd].filter((p) => p && p.trim()).join(" · ") || "—"}
+                </td>
                 <td className="px-[18px] py-4 align-middle text-xs text-[#5C5244]">{row.payment_arrangement ?? "—"}</td>
                 <td className="px-[18px] py-4 align-middle">
                   <AcceptingTag accepting={row.accepting} />

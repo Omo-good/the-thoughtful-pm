@@ -9,6 +9,7 @@ import { ServiceItems } from "../../ServiceItems";
 type Service = {
   slug: string; name: string; short_name: string; target_customer: string; problem: string;
   deliverables: string[] | null; how_it_works: string | null; icon_key: string | null;
+  price_ngn: string | null; price_usd: string | null;
   fee_basis: string | null; payment_arrangement: string | null; accepting?: boolean;
   show_price?: boolean; show_on_home?: boolean; sort_order: number; visible: boolean;
 };
@@ -121,6 +122,14 @@ export default async function EditService({ params }: { params: Promise<{ slug: 
         <div className="flex flex-col gap-6">
           <div className={card}>
             <h2 className="font-display text-2xl font-normal">Fee and payment</h2>
+            <label className={label}>
+              Price (NGN)
+              <input name="price_ngn" defaultValue={s.price_ngn ?? ""} placeholder="e.g. ₦100,000 or ₦100,000 - ₦600,000" className={input} />
+            </label>
+            <label className={label}>
+              Price (USD)
+              <input name="price_usd" defaultValue={s.price_usd ?? ""} placeholder="e.g. $100 or $100 - $600" className={input} />
+            </label>
             <label className={label}>
               Fee basis
               <input name="fee_basis" defaultValue={s.fee_basis ?? ""} className={input} />

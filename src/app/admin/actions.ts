@@ -274,10 +274,12 @@ export async function saveService(formData: FormData) {
   await requireToken();
   const slug = String(formData.get("slug") ?? "");
   const text = (key: string) => String(formData.get(key) ?? "").trim();
-  // Only the fields on the Edit service screen are written. Prices, button label, enquiry value, duration and
-  // note are not on that screen, so they keep their stored values.
+  // Only the fields on the Edit service screen are written. Button label, enquiry value, duration and note are
+  // not on that screen, so they keep their stored values.
   const body = {
     name: text("name"),
+    price_ngn: text("price_ngn"),
+    price_usd: text("price_usd"),
     short_name: text("short_name"),
     target_customer: text("target_customer"),
     problem: text("problem"),
