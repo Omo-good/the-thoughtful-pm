@@ -60,7 +60,7 @@ export function ServiceList({ services, showPrices }: Props) {
         {services.map((service) => (
           <li
             key={service.slug}
-            className="relative flex cursor-pointer flex-col gap-5 rounded-[6px] border border-[rgba(28,24,19,0.36)] bg-ivory p-8 md:gap-[18px] md:p-9"
+            className="group relative flex cursor-pointer flex-col gap-5 rounded-[6px] border border-[rgba(28,24,19,0.36)] bg-ivory p-8 transition-colors duration-200 hover:border-gold hover:bg-[#efe6d4] active:border-gold active:bg-[#efe6d4] motion-reduce:transition-none md:gap-[18px] md:p-9"
           >
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true" className="text-gold">
               {serviceIcons[service.icon ?? "document"]}
@@ -73,7 +73,7 @@ export function ServiceList({ services, showPrices }: Props) {
                   triggerRef.current = event.currentTarget;
                   setOpenSlug(service.slug);
                 }}
-                className="text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-gold"
+                className="text-left underline-offset-8 decoration-gold after:absolute after:inset-0 after:content-[''] group-hover:underline group-active:underline focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-gold"
               >
                 {service.name}
               </button>
