@@ -203,30 +203,26 @@ export function CaseStudyEditorial({ project }: { project: Project; next?: Proje
           <p className="cs-deck mt-6 max-w-[560px] font-display text-[24px] italic leading-[1.35] text-charcoal md:mt-8 md:text-[34px] md:leading-[1.3]">
             {project.tagline}
           </p>
-          {project.productUrl || project.storeUrl ? (
-            <div className="mt-8 flex flex-col gap-3 md:mt-10 md:flex-row md:gap-4">
-              {project.productUrl ? (
-                <a
-                  href={project.productUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="border border-gold px-5 py-3.5 text-center text-[15px] text-gold hover:bg-gold hover:text-ivory md:px-7 md:py-4"
-                >
-                  Visit the product
-                </a>
-              ) : null}
-              {project.storeUrl ? (
-                <a
-                  href={project.storeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-gold px-5 py-3.5 text-center text-[15px] font-medium text-ivory hover:bg-gold-deep md:px-7 md:py-4"
-                >
-                  Download the app
-                </a>
-              ) : null}
-            </div>
-          ) : null}
+          <div className="mt-8 flex flex-col gap-3 md:mt-10 md:flex-row md:gap-4">
+            {project.productUrl ? (
+              <a href={project.productUrl} target="_blank" rel="noopener noreferrer" className="border border-gold px-5 py-3.5 text-center text-[15px] text-gold hover:bg-gold hover:text-ivory md:px-7 md:py-4">
+                Visit the product
+              </a>
+            ) : (
+              <span aria-disabled="true" className="border border-[rgba(154,107,47,0.36)] px-5 py-3.5 text-center text-[15px] text-[rgba(154,107,47,0.6)] md:px-7 md:py-4">
+                Visit the product
+              </span>
+            )}
+            {project.storeUrl ? (
+              <a href={project.storeUrl} target="_blank" rel="noopener noreferrer" className="bg-gold px-5 py-3.5 text-center text-[15px] font-medium text-ivory hover:bg-gold-deep md:px-7 md:py-4">
+                Download the app
+              </a>
+            ) : (
+              <span aria-disabled="true" className="bg-[rgba(154,107,47,0.36)] px-5 py-3.5 text-center text-[15px] font-medium text-ivory md:px-7 md:py-4">
+                Download the app
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="relative mt-12 flex justify-center md:mt-0 md:block md:h-[620px]">

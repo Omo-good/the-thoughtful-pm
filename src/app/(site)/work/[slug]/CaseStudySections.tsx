@@ -15,7 +15,6 @@ export function CaseStudySections({ sections }: { sections: CaseSection[] }) {
 
   const index = Math.max(0, sections.findIndex((s) => s.id === currentId));
   const current = sections[index];
-  const next = sections[(index + 1) % sections.length];
 
   function show(id: string) {
     if (id === current.id || leaving) return;
@@ -76,15 +75,6 @@ export function CaseStudySections({ sections }: { sections: CaseSection[] }) {
           {current.content}
         </div>
 
-        <div className="mt-16 flex justify-end border-t border-[rgba(28,24,19,0.36)] pt-6 md:mt-24">
-          <button
-            type="button"
-            onClick={() => show(next.id)}
-            className="border-b border-gold pb-1 text-[15px] text-charcoal hover:text-gold"
-          >
-            Next section
-          </button>
-        </div>
       </div>
     </div>
   );
